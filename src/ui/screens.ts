@@ -1,3 +1,4 @@
+import { levels, type Difficulty } from "../bot/protocol";
 import { earnedKnight, type Session } from "../app/session";
 import { statistics } from "../game/resolve";
 import { coord, opponent, remaining } from "../game/state";
@@ -122,4 +123,12 @@ export function lessonFooter(s: Session, t: Labels) {
     button("home", done ? t.home : t.exit) +
     "</div>"
   );
+}
+
+export function difficulties(t: Labels, selected: Difficulty) {
+  const items = levels.map(
+    (level) =>
+      `<label><input type="radio" name="difficulty" value="${level}" ${level === selected ? "checked" : ""}><span>${t[level]}</span></label>`,
+  );
+  return `<div class="difficulty" role="radiogroup" aria-label="${t.opponent}">${items.join("")}</div>`;
 }

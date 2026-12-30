@@ -1,3 +1,4 @@
+import type { Difficulty } from "../bot/protocol";
 import { escape, lessonPosition, reply, type Lesson } from "./lesson";
 import { advance, type GameEvent } from "../game/resolve";
 import { destinations } from "../game/moves";
@@ -15,6 +16,7 @@ export class Session {
   history: GameEvent[] = [];
   recent: GameEvent[] = [];
   selected: number | null = null;
+  difficulty: Difficulty = "normal";
   reducedMotion = false;
   lesson: Lesson | null = null;
   teach(step: Lesson) {
@@ -136,10 +138,15 @@ export class Session {
     this.notify();
     if (this.phase === "bot") {
       const id = this.id;
-      this.bot.request(id, p, (move) => {
-        if (this.id === id && this.phase === "bot" && this.position === p)
-          this.commit(move);
-      });
+      this.bot.request(
+        id,
+        p,
+        (move) => {
+          if (this.id === id && this.phase === "bot" && this.position === p)
+            this.commit(move);
+        },
+        this.difficulty,
+      );
     }
   }
 }
