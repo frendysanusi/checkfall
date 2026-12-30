@@ -13,6 +13,7 @@ export class Session {
   history: GameEvent[] = [];
   recent: GameEvent[] = [];
   selected: number | null = null;
+  reducedMotion = false;
   private id = 0;
   private timer?: ReturnType<typeof setTimeout>;
   private previous: Phase = "home";
@@ -95,7 +96,7 @@ export class Session {
       () => {
         if (id === this.id && this.phase === "resolving") this.route();
       },
-      pass ? 1150 : 260,
+      pass ? 1150 : this.reducedMotion ? 90 : 260,
     );
   }
   private route() {

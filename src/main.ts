@@ -1,116 +1,103 @@
 import { Session } from "./app/session";
 import { Bot } from "./bot/client";
 import { BoardView } from "./scene/board";
-import {
-  initial,
-  coord,
-  square,
-  squares,
-  remaining,
-  kind,
-  side,
-  intact,
-} from "./game/state";
-import { schedule, forecast } from "./game/schedule";
-import { destinations } from "./game/moves";
+import { initial, remaining } from "./game/state";
+import { schedule } from "./game/schedule";
 import { id } from "./ui/i18n/id";
 import { en } from "./ui/i18n/en";
 import { brand, button, languages, result } from "./ui/screens";
 import { read, save } from "./ui/preferences";
+import { BoardControls } from "./ui/board";
 import "./ui/styles.css";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 app.innerHTML =
-  '<header></header><section class="stage"><div class="board"></div></section><footer></footer><dialog></dialog>';
-const header = app.querySelector("header")!,
-  stage = app.querySelector<HTMLElement>(".stage")!;
-const board = app.querySelector<HTMLElement>(".board")!,
-  footer = app.querySelector("footer")!;
+  '<header></header><section class="stage"><div class="board"></div></section><footer></footer><div class="sr" role="status" aria-live="polite" aria-atomic="true"></div><dialog></dialog>';
+const header = app.querySelector("header")!;
+const stage = app.querySelector<HTMLElement>(".stage")!;
+const board = app.querySelector<HTMLElement>(".board")!;
+const footer = app.querySelector("footer")!;
 const dialog = app.querySelector("dialog")!;
-const cells = squares.map((i) => {
-  const cell = document.createElement("button");
-  cell.dataset.square = coord(i);
-  cell.style.gridArea = 8 - Math.floor(i / 8) + " / " + (1 + (i % 8));
-  board.append(cell);
-  return cell;
-});
+const live = app.querySelector<HTMLElement>(".sr")!;
 const catalogs = { id, en };
 let lang: "id" | "en" = read("language") === "en" ? "en" : "id";
 const demo = initial(schedule(0));
 const view = new BoardView(stage, board);
 const session = new Session(new Bot(), render);
+const controls = new BoardControls(board, stage, view, session);
+let contrast = read("contrast") === "true";
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let reduced = read("motion") === "true";
+motion.addEventListener("change", render);
+let hold: ReturnType<typeof setTimeout> | undefined;
+let holding = false;
+let suppressClick = false;
+
+function renderMatch() {
+  const { phase, position: p } = session,
+    t = catalogs[lang];
+  if (!footer.querySelector(".tools")) {
+    header.innerHTML =
+      '<div class="hud"><strong></strong><span></span><span></span><button data-action="pause">Ⅱ</button></div>';
+    footer.innerHTML =
+      '<div class="status"><strong></strong><span></span></div><div class="alert"></div><div class="hint"></div><div class="tools">' +
+      button("preview", "") +
+      button("threats", "") +
+      "</div><small></small>";
+  }
+  const hud = header.querySelector(".hud")!.children;
+  hud[0].textContent = "♟ " + t.opponent;
+  hud[1].innerHTML = t.round + " <b>" + p.round + "</b>";
+  hud[2].innerHTML = t.tiles + " <b>" + remaining(p) + "</b>";
+  hud[3].setAttribute("aria-label", t.pause);
+  const { hint, alerts, prev } = controls.update(t);
+  const passes =
+    phase === "resolving"
+      ? session.recent.filter((e) => e.type === "pass")
+      : [];
+  const left = 3 - ((p.round - 1) % 3);
+  const status = passes.length
+    ? [...new Set(passes.map((e) => t.pass(t[e.side])))].join(" ")
+    : p.turn === "white"
+      ? t.you
+      : t.thinking;
+  const countdown = left === 1 ? t.critical : t.countdown(left);
+  footer.querySelector("strong")!.textContent = status;
+  const count = footer.querySelector(".status span")!;
+  count.className = left === 1 ? "urgent" : "";
+  count.textContent = countdown;
+  footer.querySelector(".alert")!.textContent = alerts;
+  footer.querySelector(".hint")!.textContent = hint;
+  footer.querySelector("small")!.textContent =
+    (prev ? prev + " · " : "") + t.island + " #" + p.schedule.seed;
+  for (const key of ["preview", "threats"] as const) {
+    const b = footer.querySelector("[data-action=" + key + "]")!;
+    b.textContent = t[key];
+    b.setAttribute("aria-pressed", String(controls[key]));
+  }
+  const announcement = [status, countdown, alerts, hint, prev]
+    .filter(Boolean)
+    .join(". ");
+  if (live.textContent !== announcement) live.textContent = announcement;
+}
+
 function render() {
-  const { phase, position: p, selected } = session;
+  const { phase, position: p } = session;
   const home = phase === "home",
     t = catalogs[lang];
   document.documentElement.lang = lang;
   app.dataset.phase = phase;
   app.classList.toggle("home", home);
+  app.classList.toggle("contrast", contrast);
+  session.reducedMotion = reduced || motion.matches;
   board.hidden = home;
-  view.show(home ? demo : p, home);
+  view.show(home ? demo : p, home, session.reducedMotion);
   if (home) {
     header.innerHTML = brand + "<p>" + t.title + "</p>";
     footer.innerHTML =
       button("play", '<i class="play"></i>' + t.play, true) + languages(t);
-  } else {
-    header.innerHTML =
-      '<div class="hud"><strong>♟ ' +
-      t.opponent +
-      "</strong><span>" +
-      t.round +
-      " <b>" +
-      p.round +
-      "</b></span><span>" +
-      t.tiles +
-      " <b>" +
-      remaining(p) +
-      '</b></span><button aria-label="' +
-      t.pause +
-      '" data-action="pause">Ⅱ</button></div>';
-    const legal = selected === null ? [] : destinations(p, selected);
-    for (const i of squares) {
-      const el = cells[i],
-        piece = p.board[i];
-      const warning = forecast(p, i)?.warning;
-      el.disabled = !intact(p, i) || phase !== "human";
-      el.className = [
-        warning,
-        i === selected ? "selected" : "",
-        legal.includes(i) ? (piece ? "capture" : "legal") : "",
-      ].join(" ");
-      el.setAttribute(
-        "aria-label",
-        coord(i) +
-          (piece ? " " + t[side(piece)] + " " + t.pieces[kind(piece)] : ""),
-      );
-    }
-    const pass =
-      phase === "resolving" && session.recent.find((e) => e.type === "pass");
-    const left = 3 - ((p.round - 1) % 3);
-    const status = pass
-      ? t.pass(t[pass.side])
-      : p.turn === "white"
-        ? t.you
-        : t.thinking;
-    const hint =
-      selected !== null
-        ? t.pieces[kind(p.board[selected]!)] + " · " + coord(selected)
-        : t.hint;
-    footer.innerHTML =
-      '<div class="status"><strong aria-live="polite">' +
-      status +
-      '</strong><span class="' +
-      (left === 1 ? "urgent" : "") +
-      '">' +
-      (left === 1 ? t.critical : t.countdown(left)) +
-      '</span></div><div class="hint">' +
-      hint +
-      "</div><small>" +
-      t.island +
-      " #" +
-      p.schedule.seed +
-      "</small>";
-  }
+    live.textContent = "";
+  } else renderMatch();
   if (phase === "finished" || phase === "paused") {
     dialog.innerHTML =
       phase === "finished"
@@ -119,39 +106,94 @@ function render() {
           t.paused +
           "</h2>" +
           languages(t) +
+          '<label><input type="checkbox" name="contrast" ' +
+          (contrast ? "checked" : "") +
+          "> " +
+          t.contrast +
+          "</label>" +
+          '<label><input type="checkbox" name="motion" ' +
+          (session.reducedMotion ? "checked" : "") +
+          (motion.matches ? " disabled" : "") +
+          "> " +
+          t.reduce +
+          "</label>" +
           button("resume", t.resume, true) +
           button("retry", t.retry) +
           button("home", t.home);
-    dialog.setAttribute(
-      "aria-label",
-      phase === "paused" ? t.paused : dialog.querySelector("h2")!.textContent!,
-    );
+    dialog.setAttribute("aria-label", dialog.querySelector("h2")!.textContent!);
+    if (phase === "finished") {
+      dialog.querySelector("p")!.id = "reason";
+      dialog.setAttribute("aria-describedby", "reason");
+      live.textContent =
+        dialog.querySelector("h2")!.textContent +
+        " " +
+        dialog.querySelector("p")!.textContent;
+    } else dialog.removeAttribute("aria-describedby");
     if (!dialog.open) dialog.showModal();
   } else if (dialog.open) {
     dialog.close();
     dialog.replaceChildren();
+    if (home) footer.querySelector("button")?.focus();
+    else controls.focus();
   }
 }
 
 app.addEventListener("change", (event) => {
   const input = event.target;
-  if (!(input instanceof HTMLInputElement) || input.name !== "language") return;
-  lang = input.value === "en" ? "en" : "id";
-  save("language", lang);
+  if (!(input instanceof HTMLInputElement)) return;
+  if (input.name === "language") {
+    lang = input.value === "en" ? "en" : "id";
+    save("language", lang);
+  } else if (input.name === "contrast") {
+    contrast = input.checked;
+    save("contrast", String(contrast));
+  } else if (input.name === "motion") {
+    reduced = input.checked;
+    save("motion", String(reduced));
+  } else return;
   render();
-  app.querySelector<HTMLInputElement>("input[name=language]:checked")?.focus();
+  app
+    .querySelector<HTMLInputElement>(
+      input.name === "language"
+        ? "input[name=language]:checked"
+        : "input[name=" + input.name + "]",
+    )
+    ?.focus();
 });
-stage.addEventListener("click", (e) => {
-  const at = (e.target as HTMLElement).closest<HTMLElement>("[data-square]")
-    ?.dataset.square;
-  session.select(at ? square(at) : null);
+
+// A short press toggles the forecast. A hold temporarily reveals it.
+footer.addEventListener("pointerdown", (e) => {
+  suppressClick = false;
+  if (
+    (e.target as HTMLElement).dataset.action !== "preview" ||
+    controls.preview ||
+    !e.isPrimary
+  )
+    return;
+  (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  hold = setTimeout(() => {
+    holding = true;
+    controls.preview = true;
+    renderMatch();
+  }, 350);
 });
+function release() {
+  clearTimeout(hold);
+  if (!holding) return;
+  holding = false;
+  suppressClick = true;
+  controls.preview = false;
+  if (session.phase !== "home") renderMatch();
+}
+for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
+  footer.addEventListener(event, release);
 app.addEventListener("click", async (event) => {
   const el = (event.target as HTMLElement).closest("button");
   switch (el?.dataset.action) {
     case "play":
     case "again":
       session.start();
+      if (!event.detail) controls.focus();
       break;
     case "home":
       session.home();
@@ -164,6 +206,15 @@ app.addEventListener("click", async (event) => {
       break;
     case "resume":
       session.resume();
+      break;
+    case "preview":
+      if (!suppressClick || !event.detail) controls.preview = !controls.preview;
+      suppressClick = false;
+      renderMatch();
+      break;
+    case "threats":
+      controls.threats = !controls.threats;
+      renderMatch();
       break;
     case "copy": {
       const area = dialog.querySelector("textarea")!;
@@ -182,6 +233,9 @@ dialog.oncancel = (e) => {
   if (session.phase === "paused") session.resume();
 };
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) session.pause();
+  if (document.hidden) {
+    release();
+    session.pause();
+  }
 });
 render();

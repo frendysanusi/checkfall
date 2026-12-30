@@ -49,11 +49,11 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — At 320×568 tap the base of e2 directly in front of e1, rotate, then finish a turn by keyboard. Inspect a round-6 tile in rounds 4–7.
 
-- [ ] Fit an orthographic camera to the full starting footprint, highest pieces, HUD and safe areas. Recompute on viewport changes. Use portrait and side layouts without page scroll traps.
-- [ ] Resolve the live canvas pointer against tile tops, reject holes and handle pointer cancellation. Test edges, different pixel ratios, changing selection, cancellation and double taps during resolution.
-- [ ] Add selection hints, blocked reasons, dots, capture rings, danger stripes, attack toggle, separate critical king warning, last bot move, Final Island countdown and full fall-round hold/toggle preview.
-- [ ] Add keyboard navigation, semantic grid, square labels, live announcements and focus restoration. Support high contrast, reduced motion and failure-safe local preferences.
-- [ ] Test all four [release viewports](#release-evidence), including a risky legal move, an occupied warning, a disappearing focused square, keyboard-only play and unavailable storage.
+- [x] Fit an orthographic camera to the full starting footprint, highest pieces, HUD and safe areas. Recompute on viewport changes. Use portrait and side layouts without page scroll traps.
+- [x] Resolve the live canvas pointer against tile tops, reject holes and handle pointer cancellation. Test edges, different pixel ratios, changing selection, cancellation and double taps during resolution.
+- [x] Add selection hints, blocked reasons, dots, capture rings, danger stripes, attack toggle, separate critical king warning, last bot move, Final Island countdown and full fall-round hold/toggle preview.
+- [x] Add keyboard navigation, semantic grid, square labels, live announcements and focus restoration. Support high contrast, reduced motion and failure-safe local preferences.
+- [x] Test all four [release viewports](#release-evidence), including a risky legal move, an occupied warning, a disappearing focused square, keyboard-only play and unavailable storage.
 
 **Merge when** the e2 regression passes on each layout and a player can identify danger and act without color, sound, dragging or hover.
 
