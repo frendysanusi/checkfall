@@ -5,7 +5,7 @@ import { initial, remaining } from "./game/state";
 import { schedule } from "./game/schedule";
 import { id } from "./ui/i18n/id";
 import { en } from "./ui/i18n/en";
-import { brand, button, languages, result } from "./ui/screens";
+import { brand, button, languages, result, lessonFooter } from "./ui/screens";
 import { read, save } from "./ui/preferences";
 import { BoardControls } from "./ui/board";
 import "./ui/styles.css";
@@ -31,12 +31,22 @@ let reduced = read("motion") === "true";
 motion.addEventListener("change", render);
 let hold: ReturnType<typeof setTimeout> | undefined;
 let holding = false;
+let firstPlay = read("intro") !== "seen";
+let showIntro = false;
+function begin() {
+  showIntro = firstPlay;
+  if (firstPlay) {
+    save("intro", "seen");
+    firstPlay = false;
+  }
+  session.start();
+}
 let suppressClick = false;
 
 function renderMatch() {
   const { phase, position: p } = session,
     t = catalogs[lang];
-  if (!footer.querySelector(".tools")) {
+  if (!footer.querySelector(".status")) {
     header.innerHTML =
       '<div class="hud"><strong></strong><span></span><span></span><button data-action="pause">Ⅱ</button></div>';
     footer.innerHTML =
@@ -51,6 +61,19 @@ function renderMatch() {
   hud[2].innerHTML = t.tiles + " <b>" + remaining(p) + "</b>";
   hud[3].setAttribute("aria-label", t.pause);
   const { hint, alerts, prev } = controls.update(t);
+  if (session.lesson) {
+    hud[0].textContent =
+      t.lesson + " " + (session.lesson === "open" ? 1 : 2) + "/2";
+    (hud[2] as HTMLElement).hidden = true;
+    (hud[3] as HTMLElement).hidden = phase === "explained";
+    footer.innerHTML = lessonFooter(session, t);
+    live.textContent = footer.querySelector("p")!.textContent!;
+    if (phase === "explained")
+      footer
+        .querySelector<HTMLButtonElement>(".primary")
+        ?.focus({ preventScroll: true });
+    return;
+  }
   const passes =
     phase === "resolving"
       ? session.recent.filter((e) => e.type === "pass")
@@ -67,7 +90,15 @@ function renderMatch() {
   count.className = left === 1 ? "urgent" : "";
   count.textContent = countdown;
   footer.querySelector(".alert")!.textContent = alerts;
-  footer.querySelector(".hint")!.textContent = hint;
+  const intro =
+    showIntro && !session.history.length && session.selected === null;
+  const hintEl = footer.querySelector(".hint")!;
+  hintEl.textContent = intro ? t.intro : hint;
+  if (intro)
+    hintEl.insertAdjacentHTML(
+      "beforeend",
+      '<button aria-label="' + t.dismiss + '" data-action="dismiss">×</button>',
+    );
   footer.querySelector("small")!.textContent =
     (prev ? prev + " · " : "") + t.island + " #" + p.schedule.seed;
   for (const key of ["preview", "threats"] as const) {
@@ -75,7 +106,7 @@ function renderMatch() {
     b.textContent = t[key];
     b.setAttribute("aria-pressed", String(controls[key]));
   }
-  const announcement = [status, countdown, alerts, hint, prev]
+  const announcement = [status, countdown, alerts, intro ? t.intro : hint, prev]
     .filter(Boolean)
     .join(". ");
   if (live.textContent !== announcement) live.textContent = announcement;
@@ -87,6 +118,7 @@ function render() {
     t = catalogs[lang];
   document.documentElement.lang = lang;
   app.dataset.phase = phase;
+  app.classList.toggle("lesson", !!session.lesson);
   app.classList.toggle("home", home);
   app.classList.toggle("contrast", contrast);
   session.reducedMotion = reduced || motion.matches;
@@ -95,7 +127,11 @@ function render() {
   if (home) {
     header.innerHTML = brand + "<p>" + t.title + "</p>";
     footer.innerHTML =
-      button("play", '<i class="play"></i>' + t.play, true) + languages(t);
+      button("play", '<i class="play"></i>' + t.play, true) +
+      '<div class="tools">' +
+      button("lesson", t.lesson) +
+      languages(t) +
+      "</div>";
     live.textContent = "";
   } else renderMatch();
   if (phase === "finished" || phase === "paused") {
@@ -118,7 +154,7 @@ function render() {
           t.reduce +
           "</label>" +
           button("resume", t.resume, true) +
-          button("retry", t.retry) +
+          button("retry", session.lesson ? t.tryAgain : t.retry) +
           button("home", t.home);
     dialog.setAttribute("aria-label", dialog.querySelector("h2")!.textContent!);
     if (phase === "finished") {
@@ -190,16 +226,30 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
 app.addEventListener("click", async (event) => {
   const el = (event.target as HTMLElement).closest("button");
   switch (el?.dataset.action) {
+    case "lesson":
+    case "block":
+      session.teach(el.dataset.action === "block" ? "blocked" : "open");
+      if (!event.detail) controls.focus();
+      break;
+    case "dismiss":
+      showIntro = false;
+      renderMatch();
+      controls.focus();
+      break;
     case "play":
     case "again":
-      session.start();
+      begin();
       if (!event.detail) controls.focus();
       break;
     case "home":
       session.home();
       break;
     case "retry":
-      session.start(session.position.schedule.seed);
+      if (session.lesson) session.teach(session.lesson);
+      else {
+        showIntro = false;
+        session.start(session.position.schedule.seed);
+      }
       break;
     case "pause":
       session.pause();

@@ -1,3 +1,4 @@
+import { escape } from "../app/lesson";
 import { attacks, blockedReason, danger, destinations } from "../game/moves";
 import { forecast } from "../game/schedule";
 import {
@@ -137,7 +138,7 @@ export class BoardControls {
       this.plan = p.schedule;
       this.preview = false;
       this.threats = false;
-      this.rove(square("e2"));
+      this.rove(this.session.lesson ? escape.from : square("e2"));
     }
     const active = focusTarget(p, this.active);
     this.rove(active);
@@ -166,8 +167,21 @@ export class BoardControls {
       el.setAttribute("aria-disabled", String(!future || phase !== "human"));
       el.setAttribute("aria-selected", String(i === selected));
       if (i === selected) classes.push("selected");
+      const lesson = this.session.lesson;
+      const guided = selected === null ? escape.from : escape.to;
+      if (lesson) {
+        if (phase === "human" && i === guided) classes.push("guide");
+        if (
+          rank(i) === 1 &&
+          file(i) >= 1 &&
+          file(i) <= (lesson === "open" ? 4 : 2)
+        )
+          classes.push("rook-line");
+        if (i !== escape.from && i !== guided)
+          el.setAttribute("aria-disabled", "true");
+      }
       let attacked = map.has(i);
-      if (selected !== null && legal.includes(i)) {
+      if (selected !== null && legal.includes(i) && (!lesson || i === guided)) {
         const risk = danger(p, { from: selected, to: i });
         attacked = risk.attacked;
         classes.push(piece ? "capture" : "legal");

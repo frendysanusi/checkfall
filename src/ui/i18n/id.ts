@@ -1,4 +1,17 @@
 export const id = {
+  lesson: "Cara main",
+  intro:
+    "Ketuk bidak. Pilih petak yang menyala. Jauhkan rajamu dari petak retak.",
+  dismiss: "Tutup",
+  tryAgain: "Ulangi",
+  block: "Tambah pion",
+  first: "Petak raja runtuh ronde ini. Ketuk rajamu di e1.",
+  second: "Sekarang ada pion di c2. Pilih raja di e1.",
+  go: "Ketuk e2 agar tidak jatuh. Perhatikan benteng di b2.",
+  captured: "Benteng menangkap rajamu di e2. Jalurnya dari b2 tidak terhalang.",
+  safe: "Pionmu di c2 menghalangi benteng. Petak e1 runtuh, tapi rajamu aman di e2!",
+  watch: "Perhatikan langkah Hitam…",
+  exit: "Keluar latihan",
   language: "Bahasa",
   title: "64 petak. Dua raja. Satu pemenang.",
   play: "Main",
