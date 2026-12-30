@@ -21,12 +21,12 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Run a fixed move transcript twice. Compare the schedule, events, final position and exact reason for the result. This first slice is executable headlessly.
 
-- [ ] Set up npm, lockfile, strict TypeScript, Vite, test runner, dev/build/preview scripts and a minimal root entry. Keep the rules importable without DOM or WebGL.
-- [ ] Create standard setup, coordinate conversion, immutable match state and a seeded, versioned ring-pair schedule. Expose current warnings and the full forecast.
-- [ ] Implement legal moves, attacks, hints for blocked pieces, promotion, capture and terminal precedence, automatic passes, simultaneous removal, Final Island and round limit. Emit ordered events and derive stats from them.
-- [ ] Test every piece, holes and blockers, both pawn directions, double steps, promotion, knight jumps, adjacent kings, ignored threats and excluded special moves.
-- [ ] Test Black capturing a king on critical ground versus making a normal capture there. Cover one or both kings falling, one or both sides passing, Black passing into a wave and final draw.
-- [ ] Across ≥100 seeds verify exact counts, unique falls, pair symmetry, ring order, protected starts, all warning transitions and repeatability. Simulate legal games to termination with no round 25.
+- [x] Set up npm, lockfile, strict TypeScript, Vite, test runner, dev/build/preview scripts and a minimal root entry. Keep the rules importable without DOM or WebGL.
+- [x] Create standard setup, coordinate conversion, immutable match state and a seeded, versioned ring-pair schedule. Expose current warnings and the full forecast.
+- [x] Implement legal moves, attacks, hints for blocked pieces, promotion, capture and terminal precedence, automatic passes, simultaneous removal, Final Island and round limit. Emit ordered events and derive stats from them.
+- [x] Test every piece, holes and blockers, both pawn directions, double steps, promotion, knight jumps, adjacent kings, ignored threats and excluded special moves.
+- [x] Test Black capturing a king on critical ground versus making a normal capture there. Cover one or both kings falling, one or both sides passing, Black passing into a wave and final draw.
+- [x] Across ≥100 seeds verify exact counts, unique falls, pair symmetry, ring order, protected starts, all warning transitions and repeatability. Simulate legal games to termination with no round 25.
 
 **Merge when** a clean install can reproduce those games and every outcome follows from the engine alone.
 
