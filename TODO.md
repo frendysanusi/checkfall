@@ -84,10 +84,10 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Watch the corner crumble, press Play halfway through, then inspect the restored board on a small phone and desktop.
 
-- [ ] Create original seeded limestone and turf blocks, basalt facets, visible seams, layered sky, ruins, windmill, waterfalls, mist and bird. Share geometry and materials. Anchor contact shadows to intact tiles.
-- [ ] Model the six distinctive silhouettes and two marked teams from [S6](PRD.md#s6-recognize-skybound-at-a-glance). Tune lighting, projection and warning visibility with real screenshots.
-- [ ] Create the custom wordmark, tactile controls and independent demo choreography. Support Play during any demo frame, repeat visits, reduced motion and a clean transition to White’s view.
-- [ ] Inspect opening, warnings, holes and endgame at all four sizes. Repeat pawn-base selection with final meshes. Record initial draw-call and triangle counts and check readability at actual phone size.
+- [x] Create original seeded limestone and turf blocks, basalt facets, visible seams, layered sky, ruins, windmill, waterfalls, mist and bird. Share geometry and materials. Anchor contact shadows to intact tiles.
+- [x] Model the six distinctive silhouettes and two marked teams from [S6](PRD.md#s6-recognize-skybound-at-a-glance). Tune lighting, projection and warning visibility with real screenshots.
+- [x] Create the custom wordmark, tactile controls and independent demo choreography. Support Play during any demo frame, repeat visits, reduced motion and a clean transition to White’s view.
+- [x] Inspect opening, warnings, holes and endgame at all four sizes. Repeat pawn-base selection with final meshes. Record initial draw-call and triangle counts and check readability at actual phone size.
 
 **Merge when** Play never waits for the demo, no demo state affects the match and scenery leaves pieces, warnings and text legible.
 

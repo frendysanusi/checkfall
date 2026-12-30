@@ -39,6 +39,7 @@ let reduced = read("motion") === "true";
 motion.addEventListener("change", render);
 let hold: ReturnType<typeof setTimeout> | undefined;
 let holding = false;
+let firstVisit = read("opening") !== "seen";
 let firstPlay = read("intro") !== "seen";
 let showIntro = false;
 function begin() {
@@ -131,7 +132,13 @@ function render() {
   app.classList.toggle("contrast", contrast);
   session.reducedMotion = reduced || motion.matches;
   board.hidden = home;
-  view.show(home ? demo : p, home, session.reducedMotion);
+  const flourish = home && firstVisit && !session.reducedMotion;
+  app.classList.toggle("intro", flourish);
+  view.show(home ? demo : p, home, session.reducedMotion, flourish);
+  if (home && firstVisit) {
+    firstVisit = false;
+    save("opening", "seen");
+  }
   if (home) {
     header.innerHTML = brand + "<p>" + t.title + "</p>";
     footer.innerHTML =
