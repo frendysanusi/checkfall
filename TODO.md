@@ -122,3 +122,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 - [x] In each language on phone-sized production preview, play to a decisive result, verify the displayed cause against the actual ending and immediately start another game. Check the simultaneous draw separately.
 - [x] Record profile and device, compressed transfer through first playable move, cold start, draw calls, visible triangles, active frame times, and ten-restart resource trends against [PRD goals](PRD.md#how-success-will-be-measured).
 - [ ] Record actual two-second recognition checks, match lengths, sample size and draws where available. Separate automated games from human playtests. Mark unavailable evidence clearly.
+
+## Follow-up 09. Tell the story before play
+
+- [x] Establish the two armies, follow the falling corner and cut to the king with localized captions. Support instant play, skip, replay and reduced motion.

@@ -5,6 +5,13 @@ export const en: Labels = {
   skip: "Skip fall",
   flat: "2D mode",
   restore: "Retry 3D",
+  replayFilm: "Replay opening",
+  skipFilm: "Skip opening",
+  story: [
+    "Two kings claimed the sky.",
+    "Then the ground cracked.",
+    "Save your crown. Let theirs fall.",
+  ],
   lesson: "How to play",
   intro: "Tap a piece. Pick a glowing tile. Keep your king off cracks.",
   dismiss: "Dismiss",
