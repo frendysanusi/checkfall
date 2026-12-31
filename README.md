@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed in your terminal and tap **Main** to play. Tap a piece and its destination, or use the arrow keys and Enter. Escape clears your selection. A cracked tile marked **1** falls after Black moves.
+Open the local URL printed in your terminal and tap **Gas main** to play. Tap a piece and its destination, or use the arrow keys and Enter. Escape clears your selection. A cracked tile marked **1** falls after Black moves.
 
 [Build, testing and performance notes](docs/verification.md) · [Graphics fallback](docs/preview/flat.png)
 
