@@ -1,4 +1,7 @@
 export const id = {
+  mute: "Matikan suara",
+  unmute: "Nyalakan suara",
+  skip: "Lewati",
   lesson: "Cara main",
   intro:
     "Ketuk bidak. Pilih petak yang menyala. Jauhkan rajamu dari petak retak.",

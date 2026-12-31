@@ -1,5 +1,8 @@
 import type { Labels } from "./id";
 export const en: Labels = {
+  mute: "Mute sound",
+  unmute: "Turn on sound",
+  skip: "Skip fall",
   lesson: "How to play",
   intro: "Tap a piece. Pick a glowing tile. Keep your king off cracks.",
   dismiss: "Dismiss",

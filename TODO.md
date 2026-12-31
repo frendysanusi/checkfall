@@ -95,9 +95,9 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Watch a knight cross a hole and a king fall. Skip the ending, repeat with reduced motion and compare engine outcomes. Restart midway through a wave.
 
-- [ ] Animate piece-specific movement and idle reactions from events. Pool chips, drop the batch together, separate riders and offer a skip on the longer decisive fall only.
-- [ ] Add short original synthesized effects, gesture activation, Home and in-game mute, saved preference and silent fallback.
-- [ ] Verify move and wave durations, prompt input return, and equivalent state after skip, hidden tab, pause, restart mid-collapse and audio failure. Ensure expired animation callbacks cannot unlock a new match.
+- [x] Animate piece-specific movement and idle reactions from events. Pool chips, drop the batch together, separate riders and offer a skip on the longer decisive fall only.
+- [x] Add short original synthesized effects, gesture activation, Home and in-game mute, saved preference and silent fallback.
+- [x] Verify move and wave durations, prompt input return, and equivalent state after skip, hidden tab, pause, restart mid-collapse and audio failure. Ensure expired animation callbacks cannot unlock a new match.
 
 **Merge when** normal, interrupted and instant presentation of the same transcript produce identical results and only one next turn.
 
