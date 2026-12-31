@@ -314,9 +314,10 @@ export function skyline() {
     ),
   );
   root.add(cloud, bird);
+  let detailed = true;
   const place = (home: boolean, halfWidth: number) => {
     root.visible = home || halfWidth > 6.8;
-    cloud.visible = home;
+    cloud.visible = home && detailed;
     bird.visible = home;
     if (home) {
       left.group.position.set(-1.46, 0.53, -6.2);
@@ -341,6 +342,9 @@ export function skyline() {
   return {
     root,
     place,
+    detail: (enabled: boolean) => {
+      detailed = enabled;
+    },
     animate: (t: number) => {
       left.update(t);
       right.update(t);

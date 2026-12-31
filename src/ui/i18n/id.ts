@@ -2,6 +2,8 @@ export const id = {
   mute: "Matikan suara",
   unmute: "Nyalakan suara",
   skip: "Lewati",
+  flat: "Mode 2D",
+  restore: "Coba 3D",
   lesson: "Cara main",
   intro:
     "Ketuk bidak. Pilih petak yang menyala. Jauhkan rajamu dari petak retak.",

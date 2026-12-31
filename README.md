@@ -12,13 +12,15 @@ Play 3D chess in your browser against a bot with three difficulty levels. Once l
 
 ## Play locally
 
-[Download the Skybound preview](https://github.com/frendysanusi/checkfall/archive/31af3c2f0fdd898c10de834e07eb68c2693b5e6b.zip), unzip it and run these commands in the project folder with Node.js 22.12+ and npm installed.
+Use Node.js 22.12+ and npm in the project folder.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed in your terminal and tap **Main** to play.
+Open the local URL printed in your terminal and tap **Main** to play. Tap a piece and its destination, or use the arrow keys and Enter. Escape clears your selection. A cracked tile marked **1** falls after Black moves.
+
+[Build, testing and performance notes](docs/verification.md) · [Graphics fallback](docs/preview/flat.png)
 
 [Game rules](PRD.md#s1-trust-the-rules-and-predict-the-island) · [Technical plan](TECHNICAL-PLAN.md) · [Roadmap](TODO.md)

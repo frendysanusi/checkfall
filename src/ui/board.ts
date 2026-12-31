@@ -46,7 +46,7 @@ export class BoardControls {
   constructor(
     private root: HTMLElement,
     stage: HTMLElement,
-    view: BoardView,
+    view: Pick<BoardView, "hit">,
     private session: Session,
   ) {
     root.setAttribute("role", "grid");
@@ -71,6 +71,7 @@ export class BoardControls {
       }
     }
     stage.addEventListener("pointerdown", (e) => {
+      if ((e.target as Element).closest("[data-action]")) return;
       if (!e.isPrimary || e.button !== 0 || session.phase !== "human") return;
       // Native mouse focus happens on pointerdown, before a gesture can be cancelled.
       // Only commit focus on a matching up event.
@@ -156,6 +157,7 @@ export class BoardControls {
       const el = this.cells[i],
         piece = p.board[i],
         future = forecast(p, i);
+      const glyph = piece ? "♔♕♖♗♘♙♚♛♜♝♞♟"["KQRBNPkqrbnp".indexOf(piece)] : "";
       const classes: string[] = [];
       const label = [
         coord(i),
@@ -212,6 +214,9 @@ export class BoardControls {
       el.className = classes.join(" ");
       el.setAttribute("aria-label", label.join(", "));
       el.innerHTML =
+        (glyph && this.root.closest(".flat")
+          ? '<i class="glyph" aria-hidden="true">' + glyph + "</i>"
+          : "") +
         (marker ? '<span class="marker">' + marker + "</span>" : "") +
         (piece && kind(piece) === "k" ? '<span class="royal">♚</span>' : "") +
         (showAttack ? '<span class="attack">!</span>' : "");

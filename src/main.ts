@@ -3,7 +3,7 @@ import { levels } from "./bot/protocol";
 import { Session } from "./app/session";
 import { Bot } from "./bot/client";
 import { BoardView } from "./scene/board";
-import { initial, remaining } from "./game/state";
+import { initial, remaining, square } from "./game/state";
 import { schedule } from "./game/schedule";
 import { id } from "./ui/i18n/id";
 import { en } from "./ui/i18n/en";
@@ -43,9 +43,58 @@ stage.append(skip);
 let lastSequence: Session["sequence"];
 let lastSelection: number | null = null;
 const demo = initial(schedule(0));
-const view = new BoardView(stage, board);
+let view: BoardView | undefined;
+const notice = document.createElement("div");
+notice.className = "graphics";
+stage.append(notice);
+function connect() {
+  try {
+    view = new BoardView(stage, board);
+    const canvas = stage.querySelector("canvas")!;
+    canvas.addEventListener(
+      "webglcontextlost",
+      (e) => {
+        e.preventDefault();
+        view?.dispose();
+        view = undefined;
+        session.pause();
+        render();
+        canvas.addEventListener(
+          "webglcontextrestored",
+          () => {
+            if (!view) {
+              connect();
+              render();
+            }
+          },
+          { once: true },
+        );
+      },
+      { once: true },
+    );
+  } catch {
+    stage.querySelector("canvas")?.remove();
+    view = undefined;
+  }
+}
+connect();
 const session = new Session(new Bot(), render);
-const controls = new BoardControls(board, stage, view, session);
+const controls = new BoardControls(
+  board,
+  stage,
+  {
+    hit: (x, y) => {
+      if (view) return view.hit(x, y);
+      const el = document
+        .elementFromPoint(x, y)
+        ?.closest<HTMLElement>("[data-square]");
+      return el?.dataset.square && !el.classList.contains("void")
+        ? square(el.dataset.square)
+        : null;
+    },
+  },
+  session,
+);
 let contrast = read("contrast") === "true";
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let reduced = read("motion") === "true";
@@ -160,8 +209,17 @@ function render() {
     effects.stop();
   lastSequence = sequence;
   lastSelection = session.selected;
-  const animate = session.reducedMotion ? undefined : sequence;
-  view.show(
+  app.classList.toggle("flat", !view);
+  if (!view) {
+    board.removeAttribute("style");
+    board.dataset.edge = "0";
+    delete stage.dataset.effect;
+    notice.innerHTML =
+      "<span>" + t.flat + "</span>" + button("restore", t.restore);
+  }
+  notice.hidden = !!view;
+  const animate = session.reducedMotion || !view ? undefined : sequence;
+  view?.show(
     home ? demo : p,
     home,
     session.reducedMotion,
@@ -175,8 +233,7 @@ function render() {
   sound.textContent = effects.muted ? "🔇" : "🔊";
   sound.setAttribute("aria-label", effects.muted ? t.unmute : t.mute);
   sound.setAttribute("aria-pressed", String(!effects.muted));
-  if (!home) header.querySelector(".hud")?.append(sound);
-  else app.append(sound);
+  if (home) app.append(sound);
   if (home && firstVisit) {
     firstVisit = false;
     save("opening", "seen");
@@ -201,6 +258,7 @@ function render() {
         ? result(session, t)
         : "<h2>" +
           t.paused +
+          (!view ? " · " + t.flat : "") +
           "</h2>" +
           languages(t) +
           '<label><input type="checkbox" name="contrast" ' +
@@ -292,6 +350,10 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
 app.addEventListener("click", async (event) => {
   const el = (event.target as HTMLElement).closest("button");
   switch (el?.dataset.action) {
+    case "restore":
+      if (!view) connect();
+      render();
+      break;
     case "sound":
       effects.muted = !effects.muted;
       save("muted", String(effects.muted));
@@ -370,3 +432,11 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 render();
+
+window.addEventListener("pagehide", (event) => {
+  if (!event.persisted) {
+    session.pause();
+    view?.dispose();
+    effects.stop();
+  }
+});
