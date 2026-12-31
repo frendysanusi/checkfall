@@ -1,13 +1,11 @@
+import wordmark from "./wordmark.svg";
 import { levels, type Difficulty } from "../bot/protocol";
 import { earnedKnight, type Session } from "../app/session";
 import { statistics } from "../game/resolve";
 import { coord, opponent, remaining } from "../game/state";
 import type { Labels } from "./i18n/id";
 
-const crown =
-  '<svg class="crown" aria-hidden="true" viewBox="0 0 96 72"><path fill="#ffce61" stroke="#653744" stroke-width="4" stroke-linejoin="round" d="M14 54 5 14 31 33 48 5 65 33 91 14 82 54Z M15 60H81V68H15Z"/><path fill="#fff2b1" d="M11 22 23 35 22 49H18Z M48 14V49H36L34 37Z"/><path fill="#128d9f" stroke="#7c5142" stroke-width="2" d="M48 24 57 36 48 48 39 36Z"/></svg>';
-export const brand =
-  '<h1 aria-label="Checkfall">' + crown + "<span>CHECK<b>FALL</b></span></h1>";
+export const brand = '<h1><img src="' + wordmark + '" alt="Checkfall"></h1>';
 export function button(action: string, text: string, primary = false) {
   return (
     '<button type="button" data-action="' +

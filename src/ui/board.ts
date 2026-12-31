@@ -127,7 +127,8 @@ export class BoardControls {
     const [dx, dy] = delta;
     const x = file(i) + dx,
       y = rank(i) + dy;
-    if (x >= 0 && x < 8 && y >= 0 && y < 8)
+    const edge = Number(this.root.dataset.edge ?? 0);
+    if (x >= edge && x < 8 - edge && y >= edge && y < 8 - edge)
       this.cells[y * 8 + x].focus({ preventScroll: true });
   }
   update(t: Labels) {
@@ -166,6 +167,7 @@ export class BoardControls {
       ];
       el.setAttribute("aria-disabled", String(!future || phase !== "human"));
       el.setAttribute("aria-selected", String(i === selected));
+      if (!future) classes.push("void");
       if (i === selected) classes.push("selected");
       const lesson = this.session.lesson;
       const guided = selected === null ? escape.from : escape.to;
@@ -193,7 +195,7 @@ export class BoardControls {
         label.push(t.risk);
         if (showAttack) classes.push("threat");
       }
-      if (i === prev?.from || i === prev?.to) {
+      if (future && (i === prev?.from || i === prev?.to)) {
         classes.push(i === prev.from ? "origin" : "target");
         label.push(t.last + " " + coord(prev.from) + " → " + coord(prev.to));
       }
