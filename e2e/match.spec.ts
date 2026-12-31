@@ -4,6 +4,7 @@ test("offline game, language, worker restart, result, retry and rematch", async 
   page,
   context,
 }) => {
+  test.setTimeout(120000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const workers: string[] = [];

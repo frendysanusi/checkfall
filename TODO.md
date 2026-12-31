@@ -134,3 +134,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 ## Follow-up 11. Make pieces step off their bases
 
 - [x] Pose feet, knees, arms and torso along the direction of travel. Give knights a vault, synchronize footsteps and show contact before captures. Check e2–e4 mid-stride and keep the reduced-motion path.
+
+## Follow-up 12. Bring expressions and life to Skybound
+
+- [x] Update the character faces, costumes and sky. Add moving water, petals, blossom trees and cloud companions. Reduce decorative load on slow frames and keep small boards clear.

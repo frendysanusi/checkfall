@@ -50,10 +50,10 @@ test("cold start and ten offline retries keep one board and bounded WebGL buffer
       times.push(t);
       if (performance.now() < end) requestAnimationFrame(sample);
     };
-    const end = performance.now() + 195;
+    const end = performance.now() + 830;
     document.querySelector<HTMLButtonElement>("[data-square=e4]")!.click();
     requestAnimationFrame(sample);
-    await new Promise((r) => setTimeout(r, 280));
+    await new Promise((r) => setTimeout(r, 890));
     return times.slice(1).map((v, i) => Math.round(v - times[i]));
   });
   await expect(page.locator("#app")).toHaveAttribute("data-phase", "human");

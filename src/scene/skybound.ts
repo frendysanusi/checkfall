@@ -1,3 +1,4 @@
+import { breeze } from "./breeze";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -48,6 +49,19 @@ function outcrop(mill: boolean) {
         h * 0.47,
         z * 1.1,
       );
+      if (n % 3 === 0) {
+        for (let j = 0; j < 6; j++) {
+          const a = j * 2.4;
+          add(
+            new DodecahedronGeometry(0.182 + j * 0.019),
+            ["#ff9aa0", "#ffa6ab", "#ffd6ce"][j % 3],
+            x * 1.1 + 0.188 * Math.cos(a),
+            h * (0.8 + j * 0.077),
+            z * 1.1 + 0.182 * Math.sin(a),
+          );
+        }
+        continue;
+      }
       for (let j = 0; j < 3; j++) {
         const pine = ["#146057", "#2f916d", "#82bb54"];
         const amber = ["#bf5533", "#ef8a2f", "#ffca53"];
@@ -201,7 +215,7 @@ function cascade(seed: number) {
     ),
   );
   const random = generator(seed);
-  const mist = model("spray" + seed, (add) => {
+  const mist: Mesh = model("spray" + seed, (add) => {
     for (let i = 0; i < 20; i++)
       add(
         new SphereGeometry(random() * 0.29 + 0.06, 8, 6),
@@ -210,6 +224,12 @@ function cascade(seed: number) {
         random() * 0.57 - 0.28,
         random() * 0.45 - 0.21,
       );
+  });
+  mist.material = new MeshBasicMaterial({
+    color: 0xe4fcff,
+    transparent: true,
+    opacity: 0.24,
+    depthWrite: false,
   });
   mist.position.set(0, -3.78, 2.11);
   group.add(mist);
@@ -228,6 +248,12 @@ function cascade(seed: number) {
     group,
     move: (seconds: number) => {
       drops.position.y = -0.16 - ((seconds * 1.6) % 1);
+      for (let i = 0; i < pos.count; i++) {
+        const v = Math.floor(i / 7) / 16;
+        const lateral = Math.sin(v * 11 - seconds * 3.6 + seed) * 0.057 * v;
+        pos.setX(i, ((i % 7) / 6 - 0.5) * (0.42 + 0.13 * v) + lateral);
+      }
+      pos.needsUpdate = true;
       mist.scale.setScalar(0.95 + 0.1 * Math.sin(seconds * 2 + seed));
     },
   };
@@ -255,13 +281,14 @@ export function skyline() {
   const root = new Group();
   const left = floatingIsland(true),
     right = floatingIsland(false);
-  root.add(left.group, right.group);
+  const air = breeze();
+  root.add(left.group, right.group, air.root);
   const cloud = model("clouds", (add) => {
     const random = generator(42);
     for (let i = 0; i < 65; i++) {
       const r = 0.3 + random() * 1.24;
       add(
-        new SphereGeometry(r, 10, 7).scale(1.7, 0.67, 1),
+        new SphereGeometry(r, 16, 10).scale(1.7, 0.67, 1),
         "#fff1dc",
         random() * 22 - 8,
         random() * 1.25 - 3.3,
@@ -274,7 +301,7 @@ export function skyline() {
   haze.material = new MeshBasicMaterial({
     color: 0xffefd6,
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.14,
     depthWrite: false,
   });
   const bird = new Group();
@@ -316,11 +343,12 @@ export function skyline() {
   root.add(cloud, bird);
   let detailed = true;
   const place = (home: boolean, halfWidth: number) => {
+    air.place(home, halfWidth, detailed);
     root.visible = home || halfWidth > 6.8;
     cloud.visible = home && detailed;
     bird.visible = home;
     if (home) {
-      left.group.position.set(-1.46, 0.53, -6.2);
+      left.group.position.set(-1.18, 0.53, -5.78);
       right.group.position.set(6.46, 0.57, -4.5);
       left.group.scale.setScalar(0.86);
       right.group.scale.setScalar(0.61);
@@ -346,6 +374,7 @@ export function skyline() {
       detailed = enabled;
     },
     animate: (t: number) => {
+      air.animate(t);
       left.update(t);
       right.update(t);
       cloud.position.x = Math.sin(t * 0.19) * 0.56;
