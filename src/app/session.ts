@@ -1,10 +1,12 @@
+import { escape, lessonPosition, reply, type Lesson } from "./lesson";
 import { advance, type GameEvent } from "../game/resolve";
 import { destinations } from "../game/moves";
 import { initial, side, type Position, type Move } from "../game/state";
 import { schedule } from "../game/schedule";
 import type { Bot } from "../bot/client";
 
-type Phase = "home" | "human" | "bot" | "resolving" | "paused" | "finished";
+type Phase =
+  "home" | "human" | "bot" | "resolving" | "paused" | "finished" | "explained";
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 export class Session {
@@ -14,6 +16,16 @@ export class Session {
   recent: GameEvent[] = [];
   selected: number | null = null;
   reducedMotion = false;
+  lesson: Lesson | null = null;
+  teach(step: Lesson) {
+    this.stop();
+    this.lesson = step;
+    this.position = lessonPosition(step);
+    this.history = [];
+    this.recent = [];
+    this.selected = null;
+    this.route();
+  }
   private id = 0;
   private timer?: ReturnType<typeof setTimeout>;
   private previous: Phase = "home";
@@ -25,6 +37,7 @@ export class Session {
 
   start(seed?: number) {
     if (this.phase !== "home") this.stop();
+    this.lesson = null;
     let next = seed ?? randomSeed();
     if (seed === undefined && next === this.position.schedule.seed)
       next = (next + 1) >>> 0;
@@ -37,6 +50,7 @@ export class Session {
   }
   home() {
     this.stop();
+    this.lesson = null;
     this.phase = "home";
     this.selected = null;
     this.notify();
@@ -50,6 +64,7 @@ export class Session {
     if (
       this.phase === "paused" ||
       this.phase === "home" ||
+      this.phase === "explained" ||
       this.phase === "finished"
     )
       return;
@@ -65,6 +80,13 @@ export class Session {
   }
   select(at: number | null) {
     if (this.phase !== "human") return;
+    if (
+      this.lesson &&
+      at !== null &&
+      at !== escape.from &&
+      !(this.selected === escape.from && at === escape.to)
+    )
+      return;
     if (
       at !== null &&
       this.selected !== null &&
@@ -101,6 +123,15 @@ export class Session {
   }
   private route() {
     const p = this.position;
+    if (this.lesson) {
+      if (p.turn === "black" && !p.result) {
+        this.commit(reply[this.lesson]);
+        return;
+      }
+      this.phase = this.history.length ? "explained" : "human";
+      this.notify();
+      return;
+    }
     this.phase = p.result ? "finished" : p.turn === "white" ? "human" : "bot";
     this.notify();
     if (this.phase === "bot") {

@@ -1,5 +1,18 @@
 import type { Labels } from "./id";
 export const en: Labels = {
+  lesson: "How to play",
+  intro: "Tap a piece. Pick a glowing tile. Keep your king off cracks.",
+  dismiss: "Dismiss",
+  tryAgain: "Retry",
+  block: "Add a blocker",
+  first: "The king’s tile falls this round. Tap your king on e1.",
+  second: "A pawn now guards the route on c2. Select the king on e1.",
+  go: "Tap e2 to escape the fall. Watch the rook on b2.",
+  captured:
+    "The rook captured your king on e2. Nothing blocked its path from b2.",
+  safe: "Your pawn on c2 blocked the rook. The tile on e1 fell, but your king is safe on e2!",
+  watch: "Watch Black’s reply…",
+  exit: "Exit lesson",
   language: "Language",
   title: "64 tiles. Two kings. One survivor.",
   play: "Play",

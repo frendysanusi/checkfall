@@ -625,3 +625,53 @@ dialog input[type="checkbox"] {
     z-index: 0;
   }
 }
+.home .tools {
+  align-items: center;
+}
+.hint [data-action="dismiss"] {
+  min-width: 44px;
+  margin-left: 5px;
+  font-size: 20px;
+  padding: 2px;
+}
+.coach {
+  background: var(--ink);
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-weight: 650;
+  font-size: clamp(13px, 3.5vw, 17px);
+  margin: 0;
+  max-width: 32rem;
+}
+.board .rook-line {
+  background-color: #fc354239;
+}
+.board .guide {
+  outline: 3px solid #fff968;
+  outline-offset: -3px;
+  box-shadow:
+    inset 0 0 0 6px #12364a,
+    0 0 12px #fff477;
+}
+.lesson .tools {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lesson .tools .primary {
+  font-size: 14px;
+  min-height: 44px;
+}
+@media (max-width: 360px), (max-height: 440px) {
+  .lesson .tools button,
+  .home .tools button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .languages span {
+    min-width: 58px;
+  }
+}
+.hint {
+  min-height: 44px;
+  max-width: 36rem;
+}

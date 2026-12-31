@@ -96,3 +96,30 @@ export function result(s: Session, t: Labels) {
     "</textarea>"
   );
 }
+
+export function lessonFooter(s: Session, t: Labels) {
+  const done = s.phase === "explained";
+  const blocked = s.lesson === "blocked";
+  const message = done
+    ? blocked
+      ? t.safe
+      : t.captured
+    : s.phase === "resolving"
+      ? t.watch
+      : s.selected !== null
+        ? t.go
+        : blocked
+          ? t.second
+          : t.first;
+  const next = blocked
+    ? button("play", t.play, true)
+    : button("block", t.block, true);
+  return (
+    '<p class="coach">' +
+    message +
+    '</p><div class="tools">' +
+    (done ? button("lesson", t.tryAgain) + next : "") +
+    button("home", done ? t.home : t.exit) +
+    "</div>"
+  );
+}

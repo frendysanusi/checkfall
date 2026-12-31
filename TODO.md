@@ -61,10 +61,10 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Lose on e2, retry, add the blocker, survive the wave, then play a real first move.
 
-- [ ] Add How to Play and the nonblocking, dismissible first-match strip. Returning visitors can skip both.
-- [ ] Build the two round-9 fixtures from the real schedule and engine. Guide e1→e2, play b2×e2, explain the capture and offer retry or the second position.
-- [ ] Add White on c2, demonstrate the blocked ray and resolve a legal Black reply through the wave. Explain why e2 survived.
-- [ ] Test replay, exit at either step, pause and clean entry to a 64-tile, 32-piece match at round 1 with empty stats and no pending lesson actions.
+- [x] Add How to Play and the nonblocking, dismissible first-match strip. Returning visitors can skip both.
+- [x] Build the two round-9 fixtures from the real schedule and engine. Guide e1→e2, play b2×e2, explain the capture and offer retry or the second position.
+- [x] Add White on c2, demonstrate the blocked ray and resolve a legal Black reply through the wave. Explain why e2 survived.
+- [x] Test replay, exit at either step, pause and clean entry to a 64-tile, 32-piece match at round 1 with empty stats and no pending lesson actions.
 
 **Merge when** the engine proves both lessons and neither branch leaks into the real game.
 
