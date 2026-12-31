@@ -19,8 +19,12 @@ test("offline game, language, worker restart, result, retry and rematch", async 
   const original = (await seed.innerText()).split("#")[1];
   await page.screenshot({ path: "test-results/start.png" });
   await page.locator("[data-square=e2]").tap();
-  await page.locator("[data-square=e4]").tap();
-  await page.locator("[data-action=pause]").tap();
+  // Pause in the same task, before a slow browser can finish Black's turn
+  // between two automation calls. Resume must start a new offline worker.
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>("[data-square=e4]")!.click();
+    document.querySelector<HTMLButtonElement>("[data-action=pause]")!.click();
+  });
   await page.getByRole("radio", { name: "English" }).check();
   await expect(page.locator("#app")).toHaveAttribute("data-phase", "paused");
   await page.getByText("Back in").click();

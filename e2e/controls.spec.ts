@@ -39,10 +39,20 @@ for (const [width, height, dpr] of [
         path: "test-results/board-" + width + ".png",
         scale: "css",
       });
-      const edge = (await cell(page, "a2").boundingBox())!;
-      await page.touchscreen.tap(edge.x + 1, edge.y + edge.height / 2);
+      // Find the actual sloping edge at mid-height. The bounding box includes
+      // a triangular space outside the tile under perspective projection.
+      const edge = await cell(page, "a2").evaluate((el) => {
+        const point = document.createElement("i");
+        point.style.cssText =
+          "position:absolute;left:0;top:50%;width:0;height:0";
+        el.append(point);
+        const { x, y } = point.getBoundingClientRect();
+        point.remove();
+        return { x, y };
+      });
+      await page.touchscreen.tap(edge.x + 1, edge.y);
       await expect(cell(page, "a2")).toHaveAttribute("aria-selected", "true");
-      await page.touchscreen.tap(edge.x - 2, edge.y + edge.height / 2);
+      await page.touchscreen.tap(edge.x - 2, edge.y);
       await expect(grid.locator(".selected")).toHaveCount(0);
       await cell(page, "d2").tap();
       await expect(cell(page, "d2")).toHaveAttribute("aria-selected", "true");

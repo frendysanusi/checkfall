@@ -30,3 +30,11 @@ One production Chromium run at 390 × 844 with touch emulation, disabled cache, 
 Physical phones, human match duration, draw rate and two-second recognition trials remain unmeasured. The automated checks exercise specific game lines and emulated layouts. They do not establish those human outcomes.
 
 On island 42 the automated White king walk ended with a capture on b6 in round six in both languages. Both rematches opened offline. The simultaneous fall is covered separately by engine tests.
+
+## Perspective camera and character animation
+
+The final camera angles are 43° above the board on stages narrower than 600 CSS pixels and 38° on wider stages. The nearest row is wider than the farthest row. The touch plane, visual markers and keyboard grid use the same projection. The projection test compares the center of every surviving cell against Three.js across all four ring sizes.
+
+An isolated Chromium run of the budget test with the same network profile reached the first legal target at 2.64 s with 179,526 bytes transferred. The first interval on e2–e4 was 117 ms and the remaining 24 intervals were 17–33 ms. This misses the smooth-frame goal at takeoff. Ten retries held at 317 tracked buffers and at most one worker. The collected heap went from 5,443 to 5,599 KiB.
+
+Running multiple software-rendered browsers and recording the game at the same time pushed the first target to 5.79 s and the first interval to 283 ms. Run the budget test alone when comparing builds. Neither run measures a physical phone.

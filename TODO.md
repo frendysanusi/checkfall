@@ -118,7 +118,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 
 - [x] Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm run preview`. Verify `npm run dev` separately. Record versions and results. Refresh `/` online, inspect the bundled worker, disconnect after readiness and confirm zero backend or external requests.
 - [ ] Inspect **320×568, 390×844, 844×390 and 1440×900**. Check both languages for clipping and wrapping. Capture opening, warning, collapse and endgame per layout. Check clipping, tall-piece occlusion, critical markers, text, focus, console errors and touch accuracy.
-- [ ] Exercise tap, rotation, arrows, Enter/Space, Escape, pause, tab hiding, mute, high contrast, reduced motion, lesson exit, result copy, Retry island and Rematch. Label emulation and list unavailable physical devices.
+- [x] Exercise tap, rotation, arrows, Enter/Space, Escape, pause, tab hiding, mute, high contrast, reduced motion, lesson exit, result copy, Retry island and Rematch. Label emulation and list unavailable physical devices.
 - [x] In each language on phone-sized production preview, play to a decisive result, verify the displayed cause against the actual ending and immediately start another game. Check the simultaneous draw separately.
 - [x] Record profile and device, compressed transfer through first playable move, cold start, draw calls, visible triangles, active frame times, and ten-restart resource trends against [PRD goals](PRD.md#how-success-will-be-measured).
 - [ ] Record actual two-second recognition checks, match lengths, sample size and draws where available. Separate automated games from human playtests. Mark unavailable evidence clearly.
@@ -138,3 +138,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 ## Follow-up 12. Bring expressions and life to Skybound
 
 - [x] Update the character faces, costumes and sky. Add moving water, petals, blossom trees and cloud companions. Reduce decorative load on slow frames and keep small boards clear.
+
+## Follow-up 13. Lower the match camera
+
+- [x] Project the board, markers and input grid through a shared perspective view. Check every square center at all four ring sizes and test taps on each side of the sloping boundary.

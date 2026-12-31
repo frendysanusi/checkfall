@@ -10,7 +10,7 @@ The production build starts with all 64 tiles and 32 pieces. With the tip dismis
 
 | CSS viewport | Draw calls | Triangles |
 | --- | ---: | ---: |
-| 390 × 844 | 27 | 76,656 |
+| 390 × 844 | 27 | 76,676 |
 | 1440 × 900 | 38 | 88,620 |
 
 The counters include all instances and exclude offscreen passes such as shadow maps. These samples describe the opening match position. Physical device frame rates and user readability studies remain untested.

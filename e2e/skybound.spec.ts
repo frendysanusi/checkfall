@@ -46,6 +46,9 @@ for (const [width, height] of [
     await page.goto("/");
     const app = page.locator("#app");
     await expect(app).not.toHaveClass(/intro/);
+    await page.getByRole("radio", { name: "English" }).check();
+    await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
+    await page.getByRole("radio", { name: "Bahasa Indonesia" }).check();
     await page.locator("[data-action=play]").click();
     await page.locator("[data-action=dismiss]").click();
     for (let i = 0; i < 21; i++) {
@@ -60,6 +63,24 @@ for (const [width, height] of [
         await page.screenshot({
           path: "test-results/" + name + "-" + width + ".png",
         });
+        if (i === 1 || i === 20) {
+          for (const language of ["English", "Bahasa Indonesia"]) {
+            await page.locator("[data-action=pause]").click();
+            await page.getByRole("radio", { name: language }).check();
+            await page.locator("[data-action=resume]").click();
+            await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
+            await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
+            expect(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            ).toBe(true);
+            if (language === "English")
+              await page.screenshot({
+                path: "test-results/" + name + "-en-" + width + ".png",
+              });
+          }
+        }
       }
     }
     await expect(page.locator(".alert")).toContainText("Pulau Terakhir");
