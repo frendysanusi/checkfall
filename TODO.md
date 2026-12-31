@@ -34,14 +34,14 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Open in Bahasa Indonesia, disconnect, tap Main and move in two taps. Pause, switch to English, then resume the same turn. Finish against the baseline bot, copy the result, retry the island and start a fresh rematch.
 
-- [ ] Build Home, Play, an initial playable Three.js board and distinguishable pieces, turn/round/seed/tiles/countdown, basic legal highlights, critical warnings, results and Home navigation. Keep screens on one page.
-- [ ] Bundle Bahasa Indonesia and English catalogs. Default to Indonesian even in an English browser. Add a keyboard-accessible 🇮🇩 ID / 🇬🇧 EN flag toggle beside sound on Home and in Pause, with full language names for screen readers and a visible active state.
-- [ ] Update document language, UI, announcements and copied results immediately. Persist the choice locally without an account. Test reload, invalid preferences, blocked storage, matching translation keys and offline switching both ways without resuming or changing the match.
-- [ ] Implement the controller and snapshot presentation queue. Support selection, cancellation, restart, pause, hidden-tab suspension, resume, automatic pass explanations and input locking. Keep the board usable at phone width.
-- [ ] Start the module worker with a bounded readiness check. If creation fails or the worker stays silent, enable Play with the legal fallback. Use a single provisional opponent that takes wins and otherwise plays a legal move. Validate replies, time out failures, invalidate superseded work and resume pending Black exactly once. Add difficulty selection in PR 05.
-- [ ] Show the cause, squares, round, remaining tiles, captures and void losses. Test one data-backed title and its negative case. Include a selectable summary if clipboard access fails.
-- [ ] Reset stats and session identity on Retry island and Rematch, including when the seed repeats. Test Play with a missing or silent worker. Exercise worker errors, illegal moves, duplicate replies, restart mid-search, pause during resolution and Home during a delayed reply.
-- [ ] Smoke-test the built worker and offline first Black turn, complete match and rematch. Verify no lazy network dependency, including worker restart.
+- [x] Build Home, Play, an initial playable Three.js board and distinguishable pieces, turn/round/seed/tiles/countdown, basic legal highlights, critical warnings, results and Home navigation. Keep screens on one page.
+- [x] Bundle Bahasa Indonesia and English catalogs. Default to Indonesian even in an English browser. Add a keyboard-accessible 🇮🇩 ID / 🇬🇧 EN flag toggle beside sound on Home and in Pause, with full language names for screen readers and a visible active state.
+- [x] Update document language, UI, announcements and copied results immediately. Persist the choice locally without an account. Test reload, invalid preferences, blocked storage, matching translation keys and offline switching both ways without resuming or changing the match.
+- [x] Implement the controller and snapshot presentation queue. Support selection, cancellation, restart, pause, hidden-tab suspension, resume, automatic pass explanations and input locking. Keep the board usable at phone width.
+- [x] Start the module worker with a bounded readiness check. If creation fails or the worker stays silent, enable Play with the legal fallback. Use a single provisional opponent that takes wins and otherwise plays a legal move. Validate replies, time out failures, invalidate superseded work and resume pending Black exactly once. Add difficulty selection in PR 05.
+- [x] Show the cause, squares, round, remaining tiles, captures and void losses. Test one data-backed title and its negative case. Include a selectable summary if clipboard access fails.
+- [x] Reset stats and session identity on Retry island and Rematch, including when the seed repeats. Test Play with a missing or silent worker. Exercise worker errors, illegal moves, duplicate replies, restart mid-search, pause during resolution and Home during a delayed reply.
+- [x] Smoke-test the built worker and offline first Black turn, complete match and rematch. Verify no lazy network dependency, including worker restart.
 
 **Merge when** the demo works in both languages in production preview and invalid or late replies cannot change a replacement match.
 
