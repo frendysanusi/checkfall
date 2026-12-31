@@ -72,11 +72,11 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Select each opponent on Home and run the same tactical fixtures under deterministic node limits. Show how the choices and search depths differ.
 
-- [ ] Replace the provisional policy with Chill sampling, Normal reply-aware evaluation and Ruthless iterative deepening, alpha-beta ordering and bounded caching. Default to Normal.
-- [ ] Score survival and escapes ahead of material, including doomed pieces and knight mobility. Reuse engine pass, capture and wave behavior in every branch.
-- [ ] Enforce 60/250/700 ms initial budgets, frequent deadline checks, completed-depth fallback and a legal first candidate. Keep any presentation delay separate.
-- [ ] Cover immediate victory for all, saving a critical king and declining a doomed capture for stronger bots. Test cache isolation across side, position, round and schedule, deadline interruption and stale replies.
-- [ ] Run seeded legal matches with each bot. Repeat pause, restart during search, worker failure, offline retry and rematch using the production bundle.
+- [x] Replace the provisional policy with Chill sampling, Normal reply-aware evaluation and Ruthless iterative deepening, alpha-beta ordering and bounded caching. Default to Normal.
+- [x] Score survival and escapes ahead of material, including doomed pieces and knight mobility. Reuse engine pass, capture and wave behavior in every branch.
+- [x] Enforce 60/250/700 ms initial budgets, frequent deadline checks, completed-depth fallback and a legal first candidate. Keep any presentation delay separate.
+- [x] Cover immediate victory for all, saving a critical king and declining a doomed capture for stronger bots. Test cache isolation across side, position, round and schedule, deadline interruption and stale replies.
+- [x] Run seeded legal matches with each bot. Repeat pause, restart during search, worker failure, offline retry and rematch using the production bundle.
 
 **Merge when** each difficulty affects play, a timed-out active turn produces one legal move and a search cancelled by pause or restart produces none.
 

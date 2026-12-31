@@ -1,3 +1,4 @@
+import { levels } from "./bot/protocol";
 import { Session } from "./app/session";
 import { Bot } from "./bot/client";
 import { BoardView } from "./scene/board";
@@ -5,7 +6,14 @@ import { initial, remaining } from "./game/state";
 import { schedule } from "./game/schedule";
 import { id } from "./ui/i18n/id";
 import { en } from "./ui/i18n/en";
-import { brand, button, languages, result, lessonFooter } from "./ui/screens";
+import {
+  brand,
+  difficulties,
+  button,
+  languages,
+  result,
+  lessonFooter,
+} from "./ui/screens";
 import { read, save } from "./ui/preferences";
 import { BoardControls } from "./ui/board";
 import "./ui/styles.css";
@@ -56,7 +64,7 @@ function renderMatch() {
       "</div><small></small>";
   }
   const hud = header.querySelector(".hud")!.children;
-  hud[0].textContent = "♟ " + t.opponent;
+  hud[0].textContent = "♟ " + t[session.difficulty];
   hud[1].innerHTML = t.round + " <b>" + p.round + "</b>";
   hud[2].innerHTML = t.tiles + " <b>" + remaining(p) + "</b>";
   hud[3].setAttribute("aria-label", t.pause);
@@ -127,6 +135,7 @@ function render() {
   if (home) {
     header.innerHTML = brand + "<p>" + t.title + "</p>";
     footer.innerHTML =
+      difficulties(t, session.difficulty) +
       button("play", '<i class="play"></i>' + t.play, true) +
       '<div class="tools">' +
       button("lesson", t.lesson) +
@@ -177,6 +186,11 @@ function render() {
 app.addEventListener("change", (event) => {
   const input = event.target;
   if (!(input instanceof HTMLInputElement)) return;
+  if (input.name === "difficulty") {
+    const level = levels.find((level) => level === input.value);
+    if (level && session.phase === "home") session.difficulty = level;
+    return;
+  }
   if (input.name === "language") {
     lang = input.value === "en" ? "en" : "id";
     save("language", lang);

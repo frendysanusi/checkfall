@@ -1,7 +1,7 @@
 import Search from "./search.worker?worker&inline";
 import { validMove } from "../game/moves";
 import type { Position, Move } from "../game/state";
-import { fallback, type Request } from "./protocol";
+import { fallback, type Request, type Difficulty } from "./protocol";
 
 type Pending = { request: Request; accept: (move: Move) => void };
 
@@ -66,9 +66,17 @@ export class Bot {
     this.cancel();
     if (job) job.accept(fallback(job.request.position));
   }
-  request(match: number, position: Position, accept: (move: Move) => void) {
+  request(
+    match: number,
+    position: Position,
+    accept: (move: Move) => void,
+    difficulty: Difficulty = "normal",
+  ) {
     if (this.pending) throw new Error("Bot turn already active");
-    this.pending = { request: { match, id: ++this.nextId, position }, accept };
+    this.pending = {
+      request: { difficulty, match, id: ++this.nextId, position },
+      accept,
+    };
     if (!this.worker) this.start();
     else this.send();
   }

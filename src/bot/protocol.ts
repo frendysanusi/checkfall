@@ -1,7 +1,14 @@
 import { legalMoves } from "../game/moves";
 import type { Position, Move } from "../game/state";
 
-export type Request = { match: number; id: number; position: Position };
+export const levels = ["chill", "normal", "ruthless"] as const;
+export type Difficulty = (typeof levels)[number];
+export type Request = {
+  difficulty: Difficulty;
+  match: number;
+  id: number;
+  position: Position;
+};
 export type Reply = { match: number; id: number; move: Move };
 
 export function fallback(position: Position) {
