@@ -822,9 +822,21 @@ dialog input[type="checkbox"] {
 .board .royal {
   font-size: clamp(10px, 3.5cqw, 17px);
 }
-.board.moving {
+.board.moving.breaking {
   opacity: 0;
 }
+.board.moving .royal {
+  visibility: hidden;
+}
+.board.moving .target,
+.board.moving .origin {
+  background: none;
+  outline: none;
+}
+.board .target {
+  background: #44e2ff22;
+}
+
 [data-action="skip"] {
   position: absolute;
   bottom: 5%;

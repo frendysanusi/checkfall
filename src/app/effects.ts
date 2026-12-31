@@ -1,4 +1,4 @@
-import { moveMs, type Presentation } from "./presentation";
+import type { Presentation } from "./presentation";
 
 // Short nonmusical impacts. Every node is local to a gesture-unlocked context.
 export class Effects {
@@ -72,8 +72,18 @@ export class Effects {
     this.strike(850, 0.07, 0.07);
   }
   play(s: Presentation, instant: boolean) {
-    const delay = instant ? 0 : moveMs / 1000;
-    this.strike(s.action.captured ? 190 : 360, 0.14, 0.14, delay);
+    const delay = instant ? 0 : s.moveMs / 1000;
+    if (!instant && !s.knight) {
+      for (let j = 1; j < s.steps; j++) {
+        this.strike(
+          235 + (j % 2) * 40,
+          0.061,
+          0.047,
+          delay * (0.16 + (0.66 * j) / s.steps),
+        );
+      }
+    }
+    this.strike(s.action.captured ? 190 : 360, 0.14, 0.14, delay * 0.82);
     if (!s.falling.size) return;
     this.strike(100, 0.68, 0.16, delay);
     this.strike(620, 0.72, 0.54, delay, true);

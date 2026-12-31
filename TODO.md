@@ -130,3 +130,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 ## Follow-up 10. React to the move
 
 - [x] Update the menu, lesson, bot names, hints and results in both languages. React to actual events and yield to the next selection. Preserve unambiguous accessibility labels and warnings.
+
+## Follow-up 11. Make pieces step off their bases
+
+- [x] Pose feet, knees, arms and torso along the direction of travel. Give knights a vault, synchronize footsteps and show contact before captures. Check e2–e4 mid-stride and keep the reduced-motion path.

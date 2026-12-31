@@ -161,9 +161,14 @@ function star() {
   });
 }
 
-export function figurine(piece: Piece, hero = false, bare = false) {
+export function figurine(
+  piece: Piece,
+  hero = false,
+  bare = false,
+  part: "whole" | "body" | "base" = "whole",
+) {
   const mesh = model(
-    piece + (hero ? "hero" : "") + (bare ? "bare" : ""),
+    piece + (hero ? "hero" : "") + (bare ? "bare" : "") + part,
     (add) => {
       const white = side(piece) === "white",
         type = kind(piece);
@@ -220,25 +225,28 @@ export function figurine(piece: Piece, hero = false, bare = false) {
           0,
         );
       // Stepped plinth, gold piping, tunic and shoulder cape.
-      disk(0.35, 0.335, 0.06, 0.039, shade);
-      disk(0.33, 0.35, 0.1, 0.106, trim);
-      band(0.339, 0.127, gold);
-      disk(0.26, 0.33, 0.067, 0.178, body);
-      if (!white) band(0.25, 0.209, gold);
-      // Engraved round rivets for ivory, chevrons for plum.
-      for (let i = 0; i < (hero ? 12 : 6); i++) {
-        const a = (i * 2 * Math.PI) / (hero ? 12 : 6);
-        const mark = white
-          ? new IcosahedronGeometry(0.032)
-          : new BoxGeometry(0.048, 0.048, 0.012).rotateZ(0.785);
-        add(
-          mark.rotateY(a),
-          gold,
-          0.345 * Math.sin(a),
-          0.085,
-          0.345 * Math.cos(a),
-        );
+      if (part !== "body") {
+        disk(0.35, 0.335, 0.06, 0.039, shade);
+        disk(0.33, 0.35, 0.1, 0.106, trim);
+        band(0.339, 0.127, gold);
+        disk(0.26, 0.33, 0.067, 0.178, body);
+        if (!white) band(0.25, 0.209, gold);
+        // Engraved round rivets for ivory, chevrons for plum.
+        for (let i = 0; i < (hero ? 12 : 6); i++) {
+          const a = (i * 2 * Math.PI) / (hero ? 12 : 6);
+          const mark = white
+            ? new IcosahedronGeometry(0.032)
+            : new BoxGeometry(0.048, 0.048, 0.012).rotateZ(0.785);
+          add(
+            mark.rotateY(a),
+            gold,
+            0.345 * Math.sin(a),
+            0.085,
+            0.345 * Math.cos(a),
+          );
+        }
       }
+      if (part === "base") return;
       const pawn = type === "p",
         royal = type === "k" || type === "q";
       const neck = pawn ? 0.421 : royal ? 0.68 : 0.55;
@@ -280,7 +288,7 @@ export function figurine(piece: Piece, hero = false, bare = false) {
           );
         }
       }
-      if (!pawn) {
+      if (!pawn && part !== "body") {
         for (const sign of [-1, 1]) {
           ball(sign * 0.196, neck - 0.11, 0, 0.09, body, 1, 1.48, 1);
           ball(sign * 0.205, neck - 0.049, 0.02, 0.091, trim, 1.18, 0.85, 1.1);

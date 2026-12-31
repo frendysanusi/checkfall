@@ -266,7 +266,7 @@ export class BoardView {
     const cam = this.camera;
     cam.zoom = 1;
     if (!this.sequence) delete this.host.dataset.effect;
-    const elevation = ((w < 600 ? 55 : 50) * Math.PI) / 180;
+    const elevation = ((w < 600 ? 50 : 46) * Math.PI) / 180;
     // Only change the framing once an entire ring has gone. Keep all 64 grid
     // cells for navigation and collapse outside tracks without moving the center.
     const edge = Math.min(
