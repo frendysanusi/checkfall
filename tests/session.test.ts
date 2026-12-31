@@ -120,3 +120,13 @@ it("ships matching translation keys", () => {
   expect(Object.keys(id).sort()).toEqual(Object.keys(en).sort());
   expect(Object.keys(id.pieces).sort()).toEqual(Object.keys(en.pieces).sort());
 });
+
+it("discards an interrupted presentation timer on restart", () => {
+  const { s } = setup();
+  s.select(move.from);
+  s.select(move.to);
+  s.start(42);
+  vi.runAllTimers();
+  expect(s.position).toEqual(initial(schedule(42)));
+  expect(s.phase).toBe("human");
+});

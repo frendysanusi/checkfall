@@ -13,7 +13,7 @@
 
 ### What exists today
 
-- The repository contains planning documents only. All implementation paths below are proposed.
+- The planning baseline was an empty repository. PRs 01–03 introduce the rules, offline match and accessible controls. Paths below describe the target architecture.
 - The [PRD](PRD.md) defines visual direction and behavior. Use rendered screenshots to tune projection, legibility and performance.
 
 ## Decisions and proposed defaults
@@ -105,7 +105,7 @@
 
 ### Keep the hit target independent of the model
 
-1. Measure the canvas after dynamic viewport, safe areas and controls. Start at 75° above horizontal on phones and 65° on desktop. Project the full board and tallest piece bounds into camera space. Fit both axes with a margin, maintaining the starting center as tiles vanish. Refit on resize and rotation.
+1. Measure the canvas after dynamic viewport, safe areas and controls. Use a perspective camera for the isolated Home scene and a fixed orthographic camera for gameplay. After inspecting the first screenshots, PR 03 lowered the match camera from 75°/65° to 55° for narrow stages and 50° for wider stages. This reveals the figures and stone edges while keeping the tile-top hit plane aligned. Project the full board and tallest piece bounds into camera space. Fit both axes with a margin, maintaining the starting center as tiles vanish. Refit on resize and rotation.
 2. Map client coordinates through the current canvas rectangle to normalized device coordinates, cast an orthographic ray to the tile-top plane, convert the hit to a file and rank and reject bounds or missing tiles. Ignore faces, helmets, particles and invisible meshes. Cancel a pending pointer on cancellation, layout change, pause or session change.
 3. Route tap and keyboard to one selection handler. Use a semantic 8×8 grid with one tab stop, arrow navigation, Enter/Space activation, Escape cancellation and visible focus. Describe square, piece, terrain and risk. Preserve coordinates for holes and mark them unavailable. Announce passes, turns and results through a polite region.
 4. Keep marks legible outside the piece base. Pair shape and copy with color. Provide persistent forecast toggle alongside hold, high contrast, motion preference and mute. Guard preference reads and writes, default to playable settings and respect system reduced motion.
