@@ -30,3 +30,29 @@ test("mute survives reload and a blocked audio device never blocks the wave", as
     "quake",
   );
 });
+
+test("hiding mid-stride pauses the committed move and resumes Black once", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("[data-action=play]").click();
+  await page.locator("[data-square=e2]").tap();
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>("[data-square=e4]")!.click();
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "paused");
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.locator("[data-action=resume]").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "human");
+  await expect(page.locator(".hud")).toContainText("Ronde 2");
+  await expect(page.locator(".target")).toHaveCount(1);
+});

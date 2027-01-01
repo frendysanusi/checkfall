@@ -358,8 +358,8 @@ export function skyline() {
       for (const { group } of [left, right]) {
         const sign = group === left.group ? -1 : 1;
         group.position.set(
-          sign * (4.4 + (halfWidth - 4.4) * 0.54),
-          -3.5,
+          sign * (5.3 + (halfWidth - 4.4) * 0.59),
+          -2.8,
           -3 + sign * 0.95,
         );
         group.rotation.set(-0.32, -sign * 0.42, 0);

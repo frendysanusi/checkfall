@@ -1,3 +1,4 @@
+import { projection } from "./projection";
 import { Quality } from "./quality";
 import { motionFrame, type Presentation } from "../app/presentation";
 import {
@@ -5,7 +6,6 @@ import {
   Mesh,
   InstancedMesh,
   HemisphereLight,
-  OrthographicCamera,
   PerspectiveCamera,
   Scene,
   Plane,
@@ -29,7 +29,7 @@ export class BoardView {
   private visibility = () => this.animate();
   private renderer = new WebGLRenderer({ alpha: true, antialias: true });
   private scene = new Scene();
-  private camera = new OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+  private camera = new PerspectiveCamera(36, 1, 0.1, 100);
   private lens = new PerspectiveCamera(36, 1, 0.1, 70);
   private sky = skyline();
   private plane = new Plane(new Vector3(0, 1, 0), 0);
@@ -145,7 +145,7 @@ export class BoardView {
     this.court.group.visible = !home;
     this.scene.fog = home
       ? new Fog(0xffecc9, 11.6, 24)
-      : new Fog(0x98d6e6, 35, 48);
+      : new Fog(0x98d6e6, 25, 42);
     if (!home) this.court.show(position, sequence);
     this.renderer.shadowMap.needsUpdate = true;
     this.fit();
@@ -279,7 +279,7 @@ export class BoardView {
     const cam = this.camera;
     cam.zoom = 1;
     if (!this.sequence) delete this.host.dataset.effect;
-    const elevation = ((w < 600 ? 50 : 46) * Math.PI) / 180;
+
     // Only change the framing once an entire ring has gone. Keep all 64 grid
     // cells for navigation and collapse outside tracks without moving the center.
     const edge = Math.min(
@@ -290,27 +290,37 @@ export class BoardView {
         )
         .map(ring),
     );
-    const span = 8 - edge * 2;
+    const { span, distance, elevation, scale, offset, focal, fov } = projection(
+      w,
+      h,
+      edge,
+    );
     const tracks = squares
       .slice(0, 8)
       .map((i) => (i < edge || i >= 8 - edge ? "0px" : "1fr"))
       .join(" ");
     this.overlay.style.gridTemplateRows = tracks;
     this.overlay.style.gridTemplateColumns = tracks;
-    const height = span * Math.sin(elevation) + 3.75 * Math.cos(elevation);
-    const scale = Math.min(w / (span + 0.18 + edge * 0.34), h / (height + 0.1));
     this.overlay.dataset.edge = String(edge);
-    cam.left = -w / scale / 2;
-    cam.right = -cam.left;
-    this.sky.place(false, cam.right);
+    cam.fov = fov;
+    cam.setViewOffset(w, h, 0, offset, w, h);
+    this.sky.place(false, w / (2 * scale));
     this.sky.animate(this.skyTime);
-    cam.top = h / scale / 2;
-    cam.bottom = -cam.top;
-    cam.position.set(0, Math.sin(elevation) * 30, Math.cos(elevation) * 30);
+    cam.position.set(
+      0,
+      Math.sin(elevation) * distance,
+      Math.cos(elevation) * distance,
+    );
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
-    this.overlay.style.width = scale * span + "px";
-    this.overlay.style.height = scale * span * Math.sin(elevation) + "px";
+    this.overlay.style.width = this.overlay.style.height = scale * span + "px";
+    this.overlay.style.top = "calc(50% - " + offset + "px)";
+    this.overlay.style.transform =
+      "translate(-50%, -50%) perspective(" +
+      focal +
+      "px) rotateX(" +
+      (Math.PI / 2 - elevation) +
+      "rad)";
     this.renderer.render(this.scene, cam);
   }
 }

@@ -1,23 +1,17 @@
-import {
-  Group,
-  Mesh,
-  SphereGeometry,
-  CylinderGeometry,
-  MeshStandardMaterial,
-  Vector3,
-} from "three";
+import { Group, Mesh, SphereGeometry, CylinderGeometry, Vector3 } from "three";
 import { smooth, motionFrame, type Presentation } from "../app/presentation";
 import { kind, side, type Piece } from "../game/state";
-import { figurine } from "./models";
+import { figurine, model } from "./models";
 
 const up = new Vector3(0, 1, 0);
 const sphere = new SphereGeometry(1, 10, 7);
 const bone = new CylinderGeometry(1, 1, 1, 8);
-const paint = new Map<string, MeshStandardMaterial>();
+// Reuse the vertex-color shader already compiled for the scenery. A new
+// material variant here can stall the very first stride on software WebGL.
 function part(group: Group, color: string, round = true) {
-  if (!paint.has(color))
-    paint.set(color, new MeshStandardMaterial({ color, roughness: 0.44 }));
-  const mesh = new Mesh(round ? sphere : bone, paint.get(color));
+  const mesh = model((round ? "joint" : "limb") + color, (add) =>
+    add(round ? sphere : bone, color, 0, 0, 0),
+  );
   mesh.castShadow = true;
   group.add(mesh);
   return mesh;
