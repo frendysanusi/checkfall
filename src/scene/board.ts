@@ -1,6 +1,9 @@
+import { Quality } from "./quality";
 import { motionFrame, type Presentation } from "../app/presentation";
 import {
   DirectionalLight,
+  Mesh,
+  InstancedMesh,
   HemisphereLight,
   OrthographicCamera,
   PerspectiveCamera,
@@ -20,6 +23,9 @@ import { court } from "./court";
 import { opening, duration } from "./opening";
 
 export class BoardView {
+  private quality = new Quality();
+  private observer = new ResizeObserver(() => this.fit());
+  private visibility = () => this.animate();
   private renderer = new WebGLRenderer({ alpha: true, antialias: true });
   private scene = new Scene();
   private camera = new OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
@@ -73,8 +79,40 @@ export class BoardView {
       this.court.group,
       this.opening.group,
     );
-    new ResizeObserver(() => this.fit()).observe(host);
-    document.addEventListener("visibilitychange", () => this.animate());
+    this.observer.observe(host);
+    document.addEventListener("visibilitychange", this.visibility);
+  }
+  dispose() {
+    cancelAnimationFrame(this.frame);
+    this.observer.disconnect();
+    document.removeEventListener("visibilitychange", this.visibility);
+    this.scene.traverse((node) => {
+      if (node instanceof Mesh) {
+        if (node instanceof InstancedMesh) node.dispose();
+        node.geometry.dispose();
+        for (const mat of Array.isArray(node.material)
+          ? node.material
+          : [node.material]) {
+          mat.map?.dispose();
+          mat.dispose();
+        }
+      }
+      if (node instanceof DirectionalLight) node.dispose();
+    });
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+  private sample(dt: number) {
+    if (!this.quality.sample(dt)) return;
+    const low = this.quality.low;
+    this.host.dataset.quality = low ? "low" : "high";
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, low ? 0.85 : 1.5),
+    );
+    this.renderer.shadowMap.enabled = !low;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.sky.detail(!low);
+    this.fit();
   }
   show(
     position: Position,
@@ -115,12 +153,20 @@ export class BoardView {
   private animate() {
     cancelAnimationFrame(this.frame);
     if (!this.motion || document.hidden) return;
+    this.lastFrame = performance.now();
     if (!this.demo) {
       const draw = (now: number) => {
         if (this.sequence || now - this.lastFrame >= 100) {
+          if (this.sequence) this.sample(now - this.lastFrame);
           this.lastFrame = now;
           const ms = Math.max(0, now - this.started);
-          this.court.show(this.last!, this.sequence, ms, now / 1000);
+          this.court.show(
+            this.last!,
+            this.sequence,
+            ms,
+            now / 1000,
+            this.quality.low ? 1 : 4,
+          );
           if (this.sequence) {
             this.renderer.shadowMap.needsUpdate = true;
             const frame = motionFrame(this.sequence, ms);
@@ -139,7 +185,11 @@ export class BoardView {
     }
     this.lastFrame = performance.now();
     const draw = (now: number) => {
-      if (now - this.lastFrame >= 50) {
+      if (
+        now - this.lastFrame >=
+        (this.elapsed < duration ? 0 : this.quality.low ? 100 : 50)
+      ) {
+        if (this.elapsed < duration) this.sample(now - this.lastFrame);
         const before = this.elapsed;
         this.elapsed += Math.min(0.12, (now - this.lastFrame) / 1000);
         if (before < duration) this.renderer.shadowMap.needsUpdate = true;

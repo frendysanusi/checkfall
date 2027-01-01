@@ -105,20 +105,20 @@ Each PR delivers one behavior a reviewer can exercise. Numbers are the suggested
 
 **Demo** — Reduce the rendering budget during play, lose and restore WebGL mid-turn, then finish and rematch offline without losing a move.
 
-- [ ] Adapt resolution, clouds, debris and shadows after sustained frame pressure. Add recovery hysteresis, idle throttling, delta clamping, hidden suspension and disposal. Preserve interaction and accessible labels.
-- [ ] Handle context loss at startup and during play with useful controls. Restore the authoritative match and safely resume or retry. Inspect GPU resources, worker counts and memory across ten restarts.
+- [x] Adapt resolution, clouds, debris and shadows after sustained frame pressure. Add recovery hysteresis, idle throttling, delta clamping, hidden suspension and disposal. Preserve interaction and accessible labels.
+- [x] Handle context loss at startup and during play with useful controls. Restore the authoritative match and safely resume or retry. Inspect GPU resources, worker counts and memory across ten restarts.
 - [ ] Complete the release evidence below, address regressions and record measured misses. Check uninterrupted play and decisive endings with final visuals and bundled worker.
-- [ ] Supply README controls, rules, bot tuning, local launch, verification results, limitations, assets and static Vercel settings. Include lockfile and tests. Do not deploy or connect accounts.
+- [x] Supply README controls, rules, bot tuning, local launch, verification results, limitations, assets and static Vercel settings. Include lockfile and tests. Do not deploy or connect accounts.
 
 **Merge when** the production acceptance game and rematch pass, the recovery demo preserves state and the handoff distinguishes measured results from goals and unchecked devices.
 
 ## Release evidence
 
-Keep results with the release PR and summarize them in the README. These boxes are intentionally open until the game exists.
+Keep results with the release PR and summarize them in the README. See [verification notes](docs/verification.md) for recorded results and remaining checks.
 
-- [ ] Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm run preview`. Verify `npm run dev` separately. Record versions and results. Refresh `/` online, inspect the bundled worker, disconnect after readiness and confirm zero backend or external requests.
+- [x] Run `npm ci`, `npm run typecheck`, `npm test`, `npm run build` and `npm run preview`. Verify `npm run dev` separately. Record versions and results. Refresh `/` online, inspect the bundled worker, disconnect after readiness and confirm zero backend or external requests.
 - [ ] Inspect **320×568, 390×844, 844×390 and 1440×900**. Check both languages for clipping and wrapping. Capture opening, warning, collapse and endgame per layout. Check clipping, tall-piece occlusion, critical markers, text, focus, console errors and touch accuracy.
 - [ ] Exercise tap, rotation, arrows, Enter/Space, Escape, pause, tab hiding, mute, high contrast, reduced motion, lesson exit, result copy, Retry island and Rematch. Label emulation and list unavailable physical devices.
-- [ ] In each language on phone-sized production preview, play to a decisive result, verify the displayed cause against the actual ending and immediately start another game. Check the simultaneous draw separately.
-- [ ] Record profile and device, compressed transfer through first playable move, cold start, draw calls, visible triangles, active frame times, and ten-restart resource trends against [PRD goals](PRD.md#how-success-will-be-measured).
+- [x] In each language on phone-sized production preview, play to a decisive result, verify the displayed cause against the actual ending and immediately start another game. Check the simultaneous draw separately.
+- [x] Record profile and device, compressed transfer through first playable move, cold start, draw calls, visible triangles, active frame times, and ten-restart resource trends against [PRD goals](PRD.md#how-success-will-be-measured).
 - [ ] Record actual two-second recognition checks, match lengths, sample size and draws where available. Separate automated games from human playtests. Mark unavailable evidence clearly.

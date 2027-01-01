@@ -3,6 +3,8 @@ export const en: Labels = {
   mute: "Mute sound",
   unmute: "Turn on sound",
   skip: "Skip fall",
+  flat: "2D mode",
+  restore: "Retry 3D",
   lesson: "How to play",
   intro: "Tap a piece. Pick a glowing tile. Keep your king off cracks.",
   dismiss: "Dismiss",
