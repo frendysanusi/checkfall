@@ -139,7 +139,7 @@ export function opening() {
       const lag = Math.max(0, elapsed - 0.38);
       hat.position.set(
         -0.15 * look,
-        0.734 - 0.028 * look - 6.7 * lag ** 2,
+        0.75 - 0.028 * look - 6.7 * lag ** 2,
         0.18 * look + 0.28 * lag,
       );
       hat.rotation.set(0.32 * look, 0, -0.09 + lag * 2.7);

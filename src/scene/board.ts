@@ -39,6 +39,7 @@ export class BoardView {
   private sequence?: Presentation;
   private started = 0;
   private idle = false;
+  private skyTime = 0;
   private motion = false;
   private frame = 0;
   private lastFrame = 0;
@@ -134,7 +135,7 @@ export class BoardView {
     if (home && !this.demo)
       this.elapsed = flourish && !reducedMotion ? 0 : duration;
     if (reducedMotion || !home) this.elapsed = duration;
-    if (sequence !== this.sequence) this.started = performance.now();
+    const takeoff = sequence && sequence !== this.sequence;
     this.sequence = sequence;
     this.idle = idle;
     this.last = position;
@@ -148,6 +149,8 @@ export class BoardView {
     if (!home) this.court.show(position, sequence);
     this.renderer.shadowMap.needsUpdate = true;
     this.fit();
+    // Start the stride clock once the first pose and its shaders are ready.
+    if (takeoff) this.started = performance.now();
     this.animate();
   }
 
@@ -159,6 +162,10 @@ export class BoardView {
       const draw = (now: number) => {
         if (this.sequence || now - this.lastFrame >= 100) {
           if (this.sequence) this.sample(now - this.lastFrame);
+          this.skyTime += Math.max(
+            0,
+            Math.min(0.12, (now - this.lastFrame) / 1000),
+          );
           this.lastFrame = now;
           const ms = Math.max(0, now - this.started);
           this.court.show(
@@ -177,6 +184,7 @@ export class BoardView {
               this.camera.updateProjectionMatrix();
             }
           }
+          this.sky.animate(this.skyTime);
           this.renderer.render(this.scene, this.camera);
         }
         this.frame = requestAnimationFrame(draw);
@@ -240,6 +248,11 @@ export class BoardView {
       return null;
     return index;
   }
+  private resize(width: number, height: number) {
+    const size = this.renderer.getSize(new Vector2());
+    if (size.x !== width || size.y !== height)
+      this.renderer.setSize(width, height);
+  }
   private fit() {
     const { clientWidth: w, clientHeight: h } = this.host;
     if (!w || !h) return;
@@ -250,7 +263,7 @@ export class BoardView {
       const bounds = this.host.getBoundingClientRect();
       const width = document.documentElement.clientWidth,
         height = document.documentElement.clientHeight;
-      this.renderer.setSize(width, height);
+      this.resize(width, height);
       canvas.style.left = width / 2 - bounds.left + "px";
       canvas.style.top = height / 2 - bounds.top + "px";
       this.lens.setViewOffset(w, h, -bounds.left, -bounds.top, width, height);
@@ -261,7 +274,7 @@ export class BoardView {
       this.drawHome(0);
       return;
     }
-    this.renderer.setSize(w, h);
+    this.resize(w, h);
     canvas.style.left = canvas.style.top = "50%";
     const cam = this.camera;
     cam.zoom = 1;
@@ -290,7 +303,7 @@ export class BoardView {
     cam.left = -w / scale / 2;
     cam.right = -cam.left;
     this.sky.place(false, cam.right);
-    this.sky.animate(0);
+    this.sky.animate(this.skyTime);
     cam.top = h / scale / 2;
     cam.bottom = -cam.top;
     cam.position.set(0, Math.sin(elevation) * 30, Math.cos(elevation) * 30);

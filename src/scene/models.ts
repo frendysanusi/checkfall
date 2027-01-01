@@ -31,7 +31,7 @@ const material = new MeshStandardMaterial({
 });
 const enamel = new MeshStandardMaterial({
   vertexColors: true,
-  roughness: 0.32,
+  roughness: 0.28,
   metalness: 0.12,
 });
 const cache = new Map<string, BufferGeometry>();
@@ -172,10 +172,10 @@ export function figurine(
     (add) => {
       const white = side(piece) === "white",
         type = kind(piece);
-      const body = white ? "#fff8e6" : "#513054",
-        trim = white ? "#1357ac" : "#d13332";
+      const body = white ? "#fff8e6" : "#55355d",
+        trim = white ? "#1357ac" : "#be3350";
       const gold = white ? "#ffbb3c" : "#f28a3e";
-      const shade = white ? "#123055" : "#281937";
+      const shade = white ? "#142e51" : "#281937";
       const disk = (
         top: number,
         bottom: number,
@@ -307,15 +307,26 @@ export function figurine(
             neck + 0.504,
             sign * 0.1,
           );
-          ball(0.102, neck + 0.343, sign * 0.181, 0.045, shade);
+          ball(0.102, neck + 0.343, sign * 0.181, 0.062, shade);
           ball(
             0.108,
             neck + 0.355,
-            sign * 0.218,
+            sign * 0.232,
             0.015,
             white ? "#a9efff" : "#ffcc77",
           );
           ball(0.286, neck + 0.223, sign * 0.117, 0.018, shade);
+          ball(
+            0.05,
+            neck + 0.256,
+            sign * 0.177,
+            0.036,
+            "#ff8985",
+            1.2,
+            0.46,
+            0.53,
+          );
+
           add(
             new BoxGeometry(0.03, 0.294, 0.03).rotateZ(-0.46),
             gold,
@@ -334,32 +345,55 @@ export function figurine(
           );
         return;
       }
-      // Tip the face upward so the eyes stay visible from the player camera.
-      ball(0, neck + 0.147, 0, 0.251, body);
-      ball(0, neck + 0.164, 0.119, 0.198, shade, 1.04, 0.81, 0.74);
+      // A domed visor, layered iris and offset catchlight read from both cameras.
+      ball(0, neck + 0.15, 0, 0.272, body, 1.025, 0.99, 1);
+      ball(0, neck + 0.165, 0.128, 0.222, shade, 1.09, 0.795, 0.77);
+      const top = neck + 0.315;
       for (const sign of [-1, 1]) {
+        const x = sign * 0.088;
         ball(
-          sign * 0.079,
-          neck + 0.206,
-          0.252,
-          0.029,
-          white ? "#a9efff" : "#ffcc77",
-          1.02,
-          1.68,
-          1,
+          x,
+          neck + 0.194,
+          0.282,
+          0.051,
+          white ? "#47d8fa" : "#ffbc47",
+          0.94,
+          1.26,
+          0.51,
         );
-      }
-      const top = neck + 0.299;
-      if (hero) {
-        for (const sign of [-1, 1]) {
-          ball(sign * 0.079 - 0.009, neck + 0.222, 0.277, 0.012, "#ffffff");
-          ball(sign * 0.242, neck + 0.148, 0, 0.061, gold, 0.52, 1.18, 1);
+        ball(x, neck + 0.204, 0.299, 0.04, "#131438", 0.94, 1.27, 0.44);
+        ball(x - 0.012, neck + 0.227, 0.317, 0.017, "#ffffff");
+        ball(
+          sign * 0.151,
+          neck + 0.141,
+          0.262,
+          0.035,
+          "#ff8290",
+          1.22,
+          0.55,
+          0.41,
+        );
+        if (hero) {
+          ball(x + 0.013, neck + 0.172, 0.316, 0.009, "#f0ffff");
+          ball(sign * 0.268, neck + 0.148, 0, 0.065, gold, 0.55, 1.22, 1);
         }
+      }
+      add(
+        new TorusGeometry(0.032, 0.009, 4, 8, Math.PI).rotateZ(Math.PI),
+        "#ffd0b9",
+        0,
+        neck + 0.139,
+        0.298,
+      );
+      if (hero && !bare) {
+        // Lacquered scarf and a tiny pin with a bright inset stone.
+        ball(0, neck - 0.046, 0.24, 0.059, gold);
+        ball(0, neck - 0.04, 0.278, 0.032, white ? "#42e4ee" : "#ff7983");
       }
       if (pawn) {
         if (bare) return;
-        ball(0, top + 0.014, 0, 0.254, body, 1, 0.61, 1);
-        band(0.242, top - 0.017, gold, 0.022);
+        ball(0, top + 0.014, 0, 0.272, body, 1, 0.61, 1);
+        band(0.264, top - 0.017, gold, 0.022);
         disk(0.083, 0.108, 0.065, top + 0.148, trim);
         ball(0, top + 0.199, 0, 0.067, trim);
       } else if (type === "r") {
@@ -446,14 +480,14 @@ export function figurine(
 export function helmet() {
   const mesh = model("helmet", (add) => {
     add(
-      new SphereGeometry(0.254, 22, 14).scale(1, 0.61, 1),
+      new SphereGeometry(0.272, 22, 14).scale(1, 0.61, 1),
       "#fff8e6",
       0,
       0,
       0,
     );
     add(
-      new TorusGeometry(0.242, 0.022, 7, 28).rotateX(Math.PI / 2),
+      new TorusGeometry(0.264, 0.022, 7, 28).rotateX(Math.PI / 2),
       "#ffbb3c",
       0,
       -0.031,

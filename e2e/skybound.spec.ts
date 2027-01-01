@@ -66,6 +66,17 @@ for (const [width, height] of [
     await expect(
       page.locator("[role=gridcell][aria-disabled=false]"),
     ).toHaveCount(4);
+    if (width === 390) {
+      for (const move of ["e4e5", "e5e4", "e4e5"]) {
+        for (const at of [move.slice(0, 2), move.slice(2)])
+          await page.locator("[data-square=" + at + "]").tap();
+        await expect(app).toHaveAttribute("data-phase", /human|finished/);
+      }
+      await expect(page.locator("dialog p")).toContainText("Kedua raja jatuh");
+      await expect(page.locator("dialog p")).toContainText("24");
+      await page.locator("[data-action=again]").tap();
+      await expect(page.locator(".hud")).toContainText("Ronde 1");
+    }
   });
 }
 

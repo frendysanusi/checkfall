@@ -33,3 +33,17 @@ it("removes extinct batches including contact shadows and restores all pieces", 
 it("cuts from establishing shot to pawn to crown, then returns control", () => {
   expect([0, 2.25, 5.25, duration].map(chapter)).toEqual([0, 1, 2, -1]);
 });
+import { breeze } from "../src/scene/breeze";
+it("keeps moving cloud companions clear of narrow boards and drops them at low detail", () => {
+  const sky = breeze();
+  sky.place(false, 4, true);
+  expect(sky.root.visible).toBe(false);
+  sky.place(true, 0, true);
+  sky.animate(1.5);
+  expect(sky.root.visible).toBe(true);
+  const y = sky.root.children[0].position.y;
+  sky.animate(3);
+  expect(sky.root.children[0].position.y).not.toBe(y);
+  sky.place(true, 0, false);
+  expect(sky.root.visible).toBe(false);
+});

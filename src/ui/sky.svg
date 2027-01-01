@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <defs>
   <linearGradient id="haze" x2="0" y2="1">
-    <stop stop-color="#145a93"/><stop offset=".26" stop-color="#42b2cf"/><stop offset=".47" stop-color="#9fe1df"/>
+    <stop stop-color="#3455a1"/><stop offset=".26" stop-color="#5fb6e2"/><stop offset=".47" stop-color="#b1e4e9"/>
     <stop offset=".61" stop-color="#ffe5b4"/><stop offset=".74" stop-color="#f6b194"/><stop offset="1" stop-color="#617ca2"/>
   </linearGradient>
   <radialGradient id="sun"><stop stop-color="#fffada"/><stop offset=".22" stop-color="#ffedbc" stop-opacity=".89"/><stop offset=".57" stop-color="#ffd89e" stop-opacity=".45"/><stop offset="1" stop-color="#ffc87b" stop-opacity="0"/></radialGradient>
@@ -23,6 +23,11 @@
   <use href="#puff" transform="translate(318 411) scale(.68 .43)" opacity=".55"/><use href="#puff" transform="translate(1290 137) scale(.83 .23)" opacity=".64"/>
   <use href="#puff" transform="translate(-290 390) scale(1.5 1.25)"/>
 </g>
+<g fill="#827ca9" opacity=".19">
+<path d="M0 491 98 402 116 414 160 370 192 407 213 398 329 508 445 444 540 509V650H0Z"/>
+<path d="M1104 558 1212 439 1255 467 1362 343 1388 364 1403 357 1518 473 1600 437V690H1104Z"/>
+</g>
+<g opacity=".65" fill="#fff4e3"><path d="M129 401 160 370 187 401 162 394 150 401 146 394Z"/><path d="M1315 398 1362 343 1388 364 1403 357 1448 404 1396 382 1387 391 1362 374 1351 390 1344 386Z"/></g>
 <use href="#bank" y="425" fill="url(#cream)"/>
 <g fill="url(#cream)"><use href="#puff" transform="translate(320 565) scale(1.35 .73)"/><use href="#puff" transform="translate(710 550) scale(1.12 1.01)"/></g>
 <use href="#bank" transform="translate(1595 510) scale(-1 1.04)" fill="url(#twilight)"/>
