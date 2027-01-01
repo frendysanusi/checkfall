@@ -20,7 +20,8 @@ import { intact, squares, type Position } from "../game/state";
 import { ring } from "../game/schedule";
 import { skyline } from "./skybound";
 import { court } from "./court";
-import { opening, duration } from "./opening";
+import { opening } from "./opening";
+import { chapter, direct, duration } from "./prologue";
 
 export class BoardView {
   private quality = new Quality();
@@ -201,13 +202,25 @@ export class BoardView {
     this.frame = requestAnimationFrame(draw);
   }
 
+  onChapter?: (n: number) => void;
+  private shot = -1;
+  cinema(play: boolean) {
+    if (!this.demo || !this.motion) return;
+    this.elapsed = play ? 0 : duration;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.drawHome(0);
+    this.animate();
+  }
   private drawHome(orbit: number) {
     this.opening.animate(this.elapsed);
     this.sky.animate(this.elapsed);
-    const angle = -0.44 + orbit;
     const cam = this.lens;
-    cam.position.set(Math.sin(angle) * 8.5, 4.38, Math.cos(angle) * 8.5);
-    cam.lookAt(0, 0.22, 0);
+    direct(cam, this.elapsed, orbit);
+    const scene = chapter(this.elapsed);
+    if (this.shot !== scene) {
+      this.shot = scene;
+      this.onChapter?.(scene);
+    }
     this.renderer.render(this.scene, cam);
   }
   hit(x: number, y: number) {

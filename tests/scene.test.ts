@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
-import { opening, duration } from "../src/scene/opening";
+import { duration, chapter } from "../src/scene/prologue";
+import { opening } from "../src/scene/opening";
 import { court } from "../src/scene/court";
 import { initial } from "../src/game/state";
 import { schedule } from "../src/game/schedule";
@@ -7,7 +8,7 @@ import { InstancedMesh } from "three";
 it("detaches the helmet briefly and retires the whole demo fall", () => {
   const demo = opening();
   const fall = demo.group.children.at(-1)!;
-  demo.animate(2.22);
+  demo.animate(2.25 + 2.22);
   expect(fall.children[0].position.y).toBeLessThan(-0.7);
   expect(fall.children[2].position.y).toBeGreaterThan(0.5);
   demo.animate(duration);
@@ -27,4 +28,8 @@ it("removes extinct batches including contact shadows and restores all pieces", 
   expect(count()).toBe(4);
   field.show(p);
   expect(count()).toBe(128);
+});
+
+it("cuts from establishing shot to pawn to crown, then returns control", () => {
+  expect([0, 2.25, 5.25, duration].map(chapter)).toEqual([0, 1, 2, -1]);
 });

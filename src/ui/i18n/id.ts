@@ -4,6 +4,13 @@ export const id = {
   skip: "Lewati",
   flat: "Mode 2D",
   restore: "Coba 3D",
+  replayFilm: "Putar ulang intro",
+  skipFilm: "Lewati intro",
+  story: [
+    "Dua raja berebut langit.",
+    "Lalu, tanah mulai retak.",
+    "Jaga mahkotamu. Jatuhkan lawan.",
+  ],
   lesson: "Cara main",
   intro:
     "Ketuk bidak. Pilih petak yang menyala. Jauhkan rajamu dari petak retak.",

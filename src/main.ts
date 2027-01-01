@@ -44,12 +44,27 @@ let lastSequence: Session["sequence"];
 let lastSelection: number | null = null;
 const demo = initial(schedule(0));
 let view: BoardView | undefined;
+const film = document.createElement("button");
+film.dataset.action = "film";
+app.append(film);
+let scene = -1;
+function caption(n: number) {
+  scene = n;
+  const t = catalogs[lang];
+  app.dataset.shot = String(n);
+  film.textContent = n < 0 ? "↻" : "⏭";
+  film.setAttribute("aria-label", n < 0 ? t.replayFilm : t.skipFilm);
+  film.title = film.getAttribute("aria-label")!;
+  const line = header.querySelector("p");
+  if (line) line.textContent = t.story[n] ?? t.title;
+}
 const notice = document.createElement("div");
 notice.className = "graphics";
 stage.append(notice);
 function connect() {
   try {
     view = new BoardView(stage, board);
+    view.onChapter = caption;
     const canvas = stage.querySelector("canvas")!;
     canvas.addEventListener(
       "webglcontextlost",
@@ -194,6 +209,8 @@ function render() {
   app.classList.toggle("contrast", contrast);
   session.reducedMotion = reduced || motion.matches;
   board.hidden = home;
+  film.hidden = !home || session.reducedMotion || !view;
+  if (film.hidden) caption(-1);
   const flourish = home && firstVisit && !session.reducedMotion;
   app.classList.toggle("intro", flourish);
   const sequence = session.sequence;
@@ -239,7 +256,8 @@ function render() {
     save("opening", "seen");
   }
   if (home) {
-    header.innerHTML = brand + "<p>" + t.title + "</p>";
+    header.innerHTML = brand + "<p></p>";
+    caption(scene);
     footer.innerHTML =
       difficulties(t, session.difficulty) +
       button("play", '<i class="play"></i>' + t.play, true) +
@@ -350,6 +368,9 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
 app.addEventListener("click", async (event) => {
   const el = (event.target as HTMLElement).closest("button");
   switch (el?.dataset.action) {
+    case "film":
+      view?.cinema(scene < 0);
+      break;
     case "restore":
       if (!view) connect();
       render();

@@ -71,7 +71,6 @@ function garden() {
   });
 }
 
-export const duration = 3.25;
 export function opening() {
   const group = new Group();
   for (const i of squares) {
@@ -122,8 +121,9 @@ export function opening() {
   group.add(fall);
   return {
     group,
-    animate: (t: number) => {
-      fall.visible = t < duration;
+    animate: (seconds: number) => {
+      const t = Math.max(0, seconds - 2.25);
+      fall.visible = t < 3.25;
       if (!fall.visible) return;
       const elapsed = Math.max(0, t - 1.85);
       const look = Math.min(1, Math.max(0, t - 0.52) * 1.64);
