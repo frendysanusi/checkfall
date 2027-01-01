@@ -822,3 +822,34 @@ dialog input[type="checkbox"] {
 .board .royal {
   font-size: clamp(10px, 3.5cqw, 17px);
 }
+.board.moving {
+  opacity: 0;
+}
+[data-action="skip"] {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+[data-action="sound"] {
+  padding: 4px;
+  min-width: 38px;
+}
+.home [data-action="sound"] {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  top: max(8px, env(safe-area-inset-top));
+  z-index: 5;
+  background: #153149dc;
+}
+@media (max-width: 370px), (max-height: 450px) {
+  .hud {
+    font-size: 12px;
+    padding-left: 7px;
+  }
+  .hud button {
+    min-width: 34px;
+    padding: 3px;
+  }
+}

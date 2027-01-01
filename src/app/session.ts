@@ -1,3 +1,4 @@
+import { presentation, type Presentation } from "./presentation";
 import type { Difficulty } from "../bot/protocol";
 import { escape, lessonPosition, reply, type Lesson } from "./lesson";
 import { advance, type GameEvent } from "../game/resolve";
@@ -18,6 +19,7 @@ export class Session {
   selected: number | null = null;
   difficulty: Difficulty = "normal";
   reducedMotion = false;
+  sequence?: Presentation;
   lesson: Lesson | null = null;
   teach(step: Lesson) {
     this.stop();
@@ -30,7 +32,6 @@ export class Session {
   }
   private id = 0;
   private timer?: ReturnType<typeof setTimeout>;
-  private previous: Phase = "home";
 
   constructor(
     private bot: Pick<Bot, "request" | "cancel">,
@@ -58,6 +59,7 @@ export class Session {
     this.notify();
   }
   private stop() {
+    this.sequence = undefined;
     clearTimeout(this.timer);
     this.bot.cancel();
     this.id++;
@@ -70,15 +72,14 @@ export class Session {
       this.phase === "finished"
     )
       return;
-    this.previous = this.phase;
+
     this.stop();
     this.phase = "paused";
     this.notify();
   }
   resume() {
     if (this.phase !== "paused") return;
-    if (this.previous === "resolving") this.present();
-    else this.route();
+    this.route();
   }
   select(at: number | null) {
     if (this.phase !== "human") return;
@@ -104,6 +105,7 @@ export class Session {
   }
   private commit(move: Move) {
     const { position, events } = advance(this.position, move);
+    this.sequence = presentation(this.position, events);
     this.position = position;
     this.selected = null;
     this.recent = events;
@@ -120,10 +122,19 @@ export class Session {
       () => {
         if (id === this.id && this.phase === "resolving") this.route();
       },
-      pass ? 1150 : this.reducedMotion ? 90 : 260,
+      Math.max(
+        pass ? 1150 : 0,
+        this.reducedMotion ? 90 : this.sequence!.duration,
+      ),
     );
   }
+  skip() {
+    if (this.phase !== "resolving" || !this.sequence?.decisive) return;
+    clearTimeout(this.timer);
+    this.route();
+  }
   private route() {
+    this.sequence = undefined;
     const p = this.position;
     if (this.lesson) {
       if (p.turn === "black" && !p.result) {

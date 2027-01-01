@@ -1,3 +1,4 @@
+import { Effects } from "./app/effects";
 import { levels } from "./bot/protocol";
 import { Session } from "./app/session";
 import { Bot } from "./bot/client";
@@ -29,6 +30,18 @@ const dialog = app.querySelector("dialog")!;
 const live = app.querySelector<HTMLElement>(".sr")!;
 const catalogs = { id, en };
 let lang: "id" | "en" = read("language") === "en" ? "en" : "id";
+const effects = new Effects(read("muted") === "true");
+const unlock = () => effects.unlock();
+app.addEventListener("pointerdown", unlock, true);
+app.addEventListener("keydown", unlock, true);
+const sound = document.createElement("button");
+sound.dataset.action = "sound";
+app.append(sound);
+const skip = document.createElement("button");
+skip.dataset.action = "skip";
+stage.append(skip);
+let lastSequence: Session["sequence"];
+let lastSelection: number | null = null;
 const demo = initial(schedule(0));
 const view = new BoardView(stage, board);
 const session = new Session(new Bot(), render);
@@ -134,7 +147,36 @@ function render() {
   board.hidden = home;
   const flourish = home && firstVisit && !session.reducedMotion;
   app.classList.toggle("intro", flourish);
-  view.show(home ? demo : p, home, session.reducedMotion, flourish);
+  const sequence = session.sequence;
+  if (sequence && sequence !== lastSequence)
+    effects.play(sequence, session.reducedMotion);
+  if (session.selected !== null && lastSelection !== session.selected)
+    effects.select();
+  if (
+    phase === "paused" ||
+    phase === "home" ||
+    (phase === "human" && !session.history.length && session.selected === null)
+  )
+    effects.stop();
+  lastSequence = sequence;
+  lastSelection = session.selected;
+  const animate = session.reducedMotion ? undefined : sequence;
+  view.show(
+    home ? demo : p,
+    home,
+    session.reducedMotion,
+    flourish,
+    animate,
+    phase === "human",
+  );
+  board.classList.toggle("moving", !!animate);
+  skip.hidden = !animate?.decisive;
+  skip.textContent = t.skip;
+  sound.textContent = effects.muted ? "🔇" : "🔊";
+  sound.setAttribute("aria-label", effects.muted ? t.unmute : t.mute);
+  sound.setAttribute("aria-pressed", String(!effects.muted));
+  if (!home) header.querySelector(".hud")?.append(sound);
+  else app.append(sound);
   if (home && firstVisit) {
     firstVisit = false;
     save("opening", "seen");
@@ -149,7 +191,10 @@ function render() {
       languages(t) +
       "</div>";
     live.textContent = "";
-  } else renderMatch();
+  } else {
+    renderMatch();
+    header.querySelector(".hud")?.append(sound);
+  }
   if (phase === "finished" || phase === "paused") {
     dialog.innerHTML =
       phase === "finished"
@@ -247,6 +292,21 @@ for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
 app.addEventListener("click", async (event) => {
   const el = (event.target as HTMLElement).closest("button");
   switch (el?.dataset.action) {
+    case "sound":
+      effects.muted = !effects.muted;
+      save("muted", String(effects.muted));
+      if (effects.muted) effects.stop();
+      else {
+        effects.unlock();
+        effects.select();
+      }
+      render();
+      sound.focus({ preventScroll: true });
+      break;
+    case "skip":
+      effects.stop();
+      session.skip();
+      break;
     case "lesson":
     case "block":
       session.teach(el.dataset.action === "block" ? "blocked" : "open");

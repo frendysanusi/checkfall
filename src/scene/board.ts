@@ -1,3 +1,4 @@
+import { motionFrame, type Presentation } from "../app/presentation";
 import {
   DirectionalLight,
   HemisphereLight,
@@ -28,6 +29,9 @@ export class BoardView {
   private ray = new Raycaster();
   private last?: Position;
   private demo = false;
+  private sequence?: Presentation;
+  private started = 0;
+  private idle = false;
   private motion = false;
   private frame = 0;
   private lastFrame = 0;
@@ -77,8 +81,12 @@ export class BoardView {
     home: boolean,
     reducedMotion: boolean,
     flourish = false,
+    sequence?: Presentation,
+    idle = false,
   ) {
     if (
+      this.sequence === sequence &&
+      this.idle === idle &&
       this.last === position &&
       home === this.demo &&
       this.motion === !reducedMotion
@@ -87,6 +95,9 @@ export class BoardView {
     if (home && !this.demo)
       this.elapsed = flourish && !reducedMotion ? 0 : duration;
     if (reducedMotion || !home) this.elapsed = duration;
+    if (sequence !== this.sequence) this.started = performance.now();
+    this.sequence = sequence;
+    this.idle = idle;
     this.last = position;
     this.demo = home;
     this.motion = !reducedMotion;
@@ -95,7 +106,7 @@ export class BoardView {
     this.scene.fog = home
       ? new Fog(0xffecc9, 11.6, 24)
       : new Fog(0x98d6e6, 35, 48);
-    if (!home) this.court.show(position);
+    if (!home) this.court.show(position, sequence);
     this.renderer.shadowMap.needsUpdate = true;
     this.fit();
     this.animate();
@@ -103,7 +114,29 @@ export class BoardView {
 
   private animate() {
     cancelAnimationFrame(this.frame);
-    if (!this.demo || !this.motion || document.hidden) return;
+    if (!this.motion || document.hidden) return;
+    if (!this.demo) {
+      const draw = (now: number) => {
+        if (this.sequence || now - this.lastFrame >= 100) {
+          this.lastFrame = now;
+          const ms = Math.max(0, now - this.started);
+          this.court.show(this.last!, this.sequence, ms, now / 1000);
+          if (this.sequence) {
+            this.renderer.shadowMap.needsUpdate = true;
+            const frame = motionFrame(this.sequence, ms);
+            this.host.dataset.effect = frame.f > 0 ? "quake" : "move";
+            if (this.sequence.decisive) {
+              this.camera.zoom = 1 + 0.125 * Math.sin(frame.f * Math.PI);
+              this.camera.updateProjectionMatrix();
+            }
+          }
+          this.renderer.render(this.scene, this.camera);
+        }
+        this.frame = requestAnimationFrame(draw);
+      };
+      if (this.sequence || this.idle) this.frame = requestAnimationFrame(draw);
+      return;
+    }
     this.lastFrame = performance.now();
     const draw = (now: number) => {
       if (now - this.lastFrame >= 50) {
@@ -168,12 +201,18 @@ export class BoardView {
     this.renderer.setSize(w, h);
     canvas.style.left = canvas.style.top = "50%";
     const cam = this.camera;
+    cam.zoom = 1;
+    if (!this.sequence) delete this.host.dataset.effect;
     const elevation = ((w < 600 ? 55 : 50) * Math.PI) / 180;
     // Only change the framing once an entire ring has gone. Keep all 64 grid
     // cells for navigation and collapse outside tracks without moving the center.
     const edge = Math.min(
       3,
-      ...squares.filter((i) => this.last && intact(this.last, i)).map(ring),
+      ...squares
+        .filter(
+          (i) => this.last && intact(this.sequence?.before ?? this.last, i),
+        )
+        .map(ring),
     );
     const span = 8 - edge * 2;
     const tracks = squares
