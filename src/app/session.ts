@@ -1,3 +1,4 @@
+import { reaction } from "./reactions";
 import { presentation, type Presentation } from "./presentation";
 import type { Difficulty } from "../bot/protocol";
 import { escape, lessonPosition, reply, type Lesson } from "./lesson";
@@ -19,6 +20,7 @@ export class Session {
   selected: number | null = null;
   difficulty: Difficulty = "normal";
   reducedMotion = false;
+  reaction?: ReturnType<typeof reaction>;
   sequence?: Presentation;
   lesson: Lesson | null = null;
   teach(step: Lesson) {
@@ -26,6 +28,7 @@ export class Session {
     this.lesson = step;
     this.position = lessonPosition(step);
     this.history = [];
+    this.reaction = undefined;
     this.recent = [];
     this.selected = null;
     this.route();
@@ -47,6 +50,7 @@ export class Session {
     this.position = initial(schedule(next));
     this.id++;
     this.history = [];
+    this.reaction = undefined;
     this.recent = [];
     this.selected = null;
     this.route();
@@ -105,6 +109,12 @@ export class Session {
   }
   private commit(move: Move) {
     const { position, events } = advance(this.position, move);
+    const line = reaction(this.position, position, events, this.history);
+    this.reaction =
+      line ??
+      (this.position.turn === "black" && !position.result
+        ? this.reaction
+        : undefined);
     this.sequence = presentation(this.position, events);
     this.position = position;
     this.selected = null;

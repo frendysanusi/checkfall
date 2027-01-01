@@ -126,3 +126,7 @@ Keep results with the release PR and summarize them in the README. See [verifica
 ## Follow-up 09. Tell the story before play
 
 - [x] Establish the two armies, follow the falling corner and cut to the king with localized captions. Support instant play, skip, replay and reduced motion.
+
+## Follow-up 10. React to the move
+
+- [x] Update the menu, lesson, bot names, hints and results in both languages. React to actual events and yield to the next selection. Preserve unambiguous accessibility labels and warnings.

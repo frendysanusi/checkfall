@@ -179,7 +179,12 @@ function renderMatch() {
   const intro =
     showIntro && !session.history.length && session.selected === null;
   const hintEl = footer.querySelector(".hint")!;
-  hintEl.textContent = intro ? t.intro : hint;
+  const quip =
+    session.selected === null && !intro && session.reaction
+      ? t.reactions[session.reaction]
+      : null;
+  hintEl.classList.toggle("quip", !!quip);
+  hintEl.textContent = quip ?? (intro ? t.intro : hint);
   if (intro)
     hintEl.insertAdjacentHTML(
       "beforeend",
@@ -192,7 +197,13 @@ function renderMatch() {
     b.textContent = t[key];
     b.setAttribute("aria-pressed", String(controls[key]));
   }
-  const announcement = [status, countdown, alerts, intro ? t.intro : hint, prev]
+  const announcement = [
+    status,
+    countdown,
+    alerts,
+    quip ?? (intro ? t.intro : hint),
+    prev,
+  ]
     .filter(Boolean)
     .join(". ");
   if (live.textContent !== announcement) live.textContent = announcement;

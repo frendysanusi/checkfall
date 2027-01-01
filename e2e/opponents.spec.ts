@@ -7,17 +7,17 @@ test("pick all three local bots and cancel active search offline", async ({
   const action = (name: string) =>
     page.locator("[data-action=" + name + "]").click();
   await page.getByRole("radio", { name: "English" }).check();
-  await expect(page.getByRole("radio", { name: "Normal" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Locked in" })).toBeChecked();
   await context.setOffline(true);
-  for (const name of ["Chill", "Normal", "Ruthless"]) {
+  for (const name of ["Chill", "Locked in", "Sweaty"]) {
     await page.getByRole("radio", { name }).check();
-    if (name === "Ruthless")
+    if (name === "Sweaty")
       await page.screenshot({ path: "test-results/opponents.png" });
     await action("play");
     await expect(page.locator(".hud")).toContainText(name);
     await page.locator("[data-square=e2]").tap();
     await page.locator("[data-square=e4]").tap();
-    if (name === "Ruthless") {
+    if (name === "Sweaty") {
       await expect(page.locator("#app")).toHaveAttribute("data-phase", "bot");
       await action("pause");
       await action("retry");
