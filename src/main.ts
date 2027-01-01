@@ -256,6 +256,7 @@ function render() {
     phase === "human",
   );
   board.classList.toggle("moving", !!animate);
+  board.classList.toggle("breaking", !!animate?.falling.size);
   skip.hidden = !animate?.decisive;
   skip.textContent = t.skip;
   sound.textContent = effects.muted ? "🔇" : "🔊";

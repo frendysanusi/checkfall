@@ -1,3 +1,4 @@
+import { runner } from "./stride";
 import { motionFrame, type Presentation } from "../app/presentation";
 import { attacks } from "../game/moves";
 import {
@@ -40,6 +41,7 @@ function contact() {
 export function court() {
   const group = new Group();
   const batches = new Map<string, InstancedMesh>();
+  const actors = new Map<string, ReturnType<typeof runner>>();
   const stamp = new Object3D();
   const shadow = contact();
   const chip = new Mesh(
@@ -105,7 +107,8 @@ export function court() {
       }
       const frame = sequence && motionFrame(sequence, ms);
       const action = sequence?.action;
-      const flight = frame && frame.travel < 1;
+      const flight = frame && frame.u < 1;
+      for (const actor of actors.values()) actor.group.visible = false;
       const terrain = sequence?.before ?? position;
       group.position.set(
         frame?.shake ?? 0,
@@ -169,32 +172,44 @@ export function court() {
           pitch = tilt * 0.55,
           size = 1;
         if (flight && action && i === action.move.from) {
-          const vx = file(action.move.to) - file(i),
-            vz = rank(i) - rank(action.move.to);
-          const type = piece.toLowerCase();
-          const arc =
-            type === "n"
-              ? 1.48
-              : type === "p"
-                ? 0.39
-                : type === "b"
-                  ? 0.22
-                  : type === "q"
-                    ? 0.16
-                    : 0.06;
-          px += vx * frame.travel;
-          pz += vz * frame.travel;
-          py = arc * frame.lift;
-          const angle =
-            (frame.lift * (type === "r" ? 0.32 : type === "n" ? 0.42 : 0.17)) /
-            Math.hypot(vx, vz);
-          lean = -vx * angle;
-          pitch = vz * angle;
+          const s = sequence!;
+          let actor = actors.get(piece);
+          if (!actor) {
+            actor = runner(piece);
+            group.add(actor.group);
+            actors.set(piece, actor);
+          }
+          const ax = x + s.dx * frame.travel,
+            az = z + s.dz * frame.travel;
+          actor.group.visible = true;
+          actor.group.position.set(ax, 0, az + 0.133);
+          actor.pose(s, frame);
+          const ground = Math.floor(ax + 4) + 8 * Math.floor(4 - az);
+          if (intact(terrain, ground))
+            place(
+              "shadow",
+              () => shadow,
+              ax,
+              0.009,
+              az + 0.047,
+              false,
+              0,
+              0,
+              s.knight ? 1 - 0.62 * frame.lift : 1,
+            );
+          continue;
         } else if (flight && action && i === action.move.to) {
-          const force = Math.max(0, (frame.travel - 0.56) / 0.44);
-          size = 1 - force;
-          py = force * 0.64;
-          lean = force * 2.2;
+          const s = sequence!;
+          const force = Math.min(
+            1,
+            Math.max(0, (0.64 - (1 - frame.travel) * s.distance) / 0.64),
+          );
+          size = 1 - force * force;
+          px += (s.dx / s.distance) * 0.66 * force;
+          pz += (s.dz / s.distance) * 0.66 * force;
+          py = 0.32 * 4 * force * (1 - force);
+          lean = (-s.dx / s.distance) * force * 1.54;
+          pitch = (s.dz / s.distance) * force * 1.54;
         } else if (falling) {
           const t = falling.separation;
           py += t * (5 + t);

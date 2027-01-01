@@ -97,7 +97,7 @@ Use the chosen language throughout, including the lesson, controls, warnings, ac
 
 ### S7. Feel each move without losing control
 
-- **7a · Motion.** Ordinary moves take about 160–250 ms. Knights arc, rooks lean, pawns hop and a threatened king grips its crown. Keep idles staggered. A whole wave trembles, chips and drops in under one second. Pieces ride the blocks briefly before tumbling free. Only a decisive king fall may have a longer, skippable camera beat.
+- **7a · Motion.** Give characters time to leave their bases, run and land. A one-square move takes about 660 ms, with longer strides up to 1.39 seconds on a long capture. Knights vault, rooks lean and threatened kings recoil. Reduced motion shows the resulting position immediately. Keep idles staggered. A whole wave trembles, chips and drops in under one second. Pieces ride the blocks briefly before tumbling free. Only a decisive king fall may have a longer, skippable camera beat.
 - **7b · Equivalent feedback.** Short original synthesized selection, landing, stone and debris sounds start after a gesture. Mute or audio failure leaves every important cue visible. Skipping motion, pausing and switching tabs converge to the same game state and result.
 
 ### S8. Play reliably on a phone

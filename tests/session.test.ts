@@ -70,7 +70,7 @@ it.each(["restart", "home", "pause"])(
     send("ready");
     s.select(move.from);
     s.select(move.to);
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(900);
     expect(s.phase).toBe("bot");
     if (action === "restart") s.start(10);
     if (action === "home") s.home();
@@ -84,7 +84,7 @@ it.each(["restart", "home", "pause"])(
       s.resume();
       send("ready");
       send({ id: 2, match: 2, move: reply });
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(900);
       expect(s.phase).toBe("human");
       expect(s.history).toHaveLength(2);
     }
@@ -101,7 +101,7 @@ it("freezes presentation and ignores extra taps", () => {
   vi.advanceTimersByTime(9999);
   expect(s.phase).toBe("paused");
   s.resume();
-  vi.advanceTimersByTime(300);
+  vi.advanceTimersByTime(900);
   expect(s.phase).toBe("bot");
 });
 
